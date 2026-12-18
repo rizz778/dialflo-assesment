@@ -1,93 +1,168 @@
-# Caller Attribute Inference — Dialflo Engineering Assessment
+# Caller Attribute Inference Service
 
-Thanks for taking the time. This is a **hands-on, AI-assisted build**.
+Real-time CPU voice attribute inference service built with FastAPI and ONNX Runtime. Estimates caller **gender** (primary) and **language** (secondary), surfaces an explicit **`audio_quality`** signal (`good | degraded | insufficient`), and abstains to `"unknown"` on silent, noisy, short, corrupt, or low-confidence inputs—with zero audio disk persistence.
 
 ---
 
-## Background
+## 1. Architecture
 
-To personalize a voice AI call, our agents need to infer **caller attributes from audio alone**, with no prior data about the contact. Your task is a backend service that takes caller audio and returns an estimated attribute, with a confidence score.
+```text
+app/
+  main.py                  FastAPI app, Predictor startup warmup, router registration
+  core/
+    config.py              Centralized thresholds, model IDs, latency/streaming constants
+    schemas.py             Pydantic contracts (Attribute, AnalyzeResponse, StreamAnalyzeResponse)
+  apis/
+    health.py              GET /healthz
+    ui.py                  GET / (serves frontend/index.html)
+    analyze.py             POST /analyze (bounded multipart upload -> worker thread -> cleanup)
+    ws_analyze.py          WS /ws/analyze (6s bounded ring buffer, PCM16 + resampling, EMA smoothing)
+  helpers/
+    decoder.py             In-memory decoding (soundfile BytesIO + ffmpeg stdin/stdout pipe)
+    signal.py              Active speech window selection, temperature softmax, quality calibration
+    streaming.py           BoundedAudioBuffer (<=6s) and QualityWeightedSmoother
+  service/
+    audio.py               AudioQualityReport and frame/spectral VAD + SNR + tone/clipping gating
+    inference.py           ONNX CPU sessions for gender and INT8 VoxLingua107 language ID
+  tests/                   Unit, API, and WebSocket tests (pytest)
+frontend/
+  index.html               Single-page vanilla HTML/JS UI (Upload/Record + Live Mic AudioWorklet)
+benchmarks/
+  eval_pipeline.py         Held-out Google FLEURS test + 20 negative edge-case eval harness
+  EVAL_CARD.md             Detailed accuracy, calibration, latency, and limitations report
+```
 
-## Your task
+---
 
-**Pick ONE** of these to implement well:
+## 2. Quickstart & Commands
 
-1. **Gender** — `male | female | unknown`
-2. **Age bracket** — `18-30 | 31-45 | 46-60 | 60+ | unknown`
-3. **Language / accent** — best-effort language or accent of the speaker
+### Run with Docker (Recommended)
+Public ONNX weights are pre-downloaded and cached in `/opt/hf_cache` during image build; no private tokens or runtime downloads are needed.
 
-Build a service around the attribute you chose:
+```bash
+docker compose up --build
+```
+- UI: `http://localhost:8000/`
+- Health: `GET http://localhost:8000/healthz` -> `{"ok": true}`
+- REST: `POST http://localhost:8000/analyze` (`multipart/form-data` field `audio`)
+- WebSocket: `ws://localhost:8000/ws/analyze`
 
-- **Task 1 — Audio ingestion.** Accept audio over HTTP (`multipart` upload is fine). Handle real-world conditions: noisy environments, compressed codecs.
-- **Task 2 — Inference.** Estimate your chosen attribute from the audio. Any approach: a pretrained model, acoustic feature extraction, or a hybrid pipeline. Reason about your choice.
-- **Task 3 — API.** Expose a clean `POST /analyze` returning the contract below, with a confidence score and an `audio_quality` flag. Low-latency enough for real-time calls.
-- **Task 4 — A simple UI.** A small page where someone can **record or upload audio and see the prediction + confidence**. Wire it front-to-back. Keep it minimal — function over polish.
-- **Task 5 — Reliability & ops.** Fail gracefully, add basic logging/timing, and containerize (`docker compose up` should work with only public model weights).
+Run the test suite inside the packaged container:
+```bash
+docker compose run --rm api python -m pytest -v
+```
 
-### API contract
+### Run Locally (Python 3.12+)
+```bash
+pip install -r requirements.txt
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
 
-`POST /analyze` — multipart audio upload. Return the attribute you implemented; leave the others as `"unknown"`.
+Run tests locally:
+```bash
+python -m pytest -v
+```
+
+Run the reproducible evaluation harness (`Google FLEURS test` `en_us` + `hi_in` across 7 conditions + 20 negative edge cases):
+```bash
+python benchmarks/eval_pipeline.py
+```
+
+---
+
+## 3. API Endpoints
+
+### `GET /healthz`
+Returns `{"ok": true}`.
+
+### `GET /`
+Serves `frontend/index.html` with two tabs:
+- **Upload / Record:** File upload or browser `MediaRecorder` clip preview -> `POST /analyze`.
+- **Live Mic:** `AudioWorklet` capture (automatic `ScriptProcessorNode` fallback) streaming PCM16 frames to `WS /ws/analyze` with mic level meter, progressive predictions, confidence bars, `Stop & Flush`, `Reset`, and event log.
+
+### `POST /analyze`
+Accepts `multipart/form-data` with field `audio` (WAV, FLAC, OGG, MP3, WebM/Opus, M4A) up to `MAX_UPLOAD_BYTES` (default `15 MB`, returning HTTP `413` if exceeded). Corrupt/empty/silent/too-short payloads fail gracefully with HTTP `200`, `audio_quality: "insufficient"`, and `"unknown"` (`0.0`).
 
 ```json
 {
   "contact_id": "uuid",
-  "gender":      { "prediction": "male|female|unknown", "confidence": 0.87 },
-  "age_bracket": { "prediction": "18-30|31-45|46-60|60+|unknown", "confidence": 0.63 },
-  "language":    { "prediction": "en|hi|...|unknown", "confidence": 0.5 },
-  "processing_ms": 142,
+  "gender":      { "prediction": "male|female|unknown", "confidence": 0.8711 },
+  "age_bracket": { "prediction": "unknown", "confidence": 0.0 },
+  "language":    { "prediction": "en|hi|...|unknown", "confidence": 0.9124 },
+  "processing_ms": 172,
   "audio_quality": "good|degraded|insufficient"
 }
 ```
 
-## Constraints & considerations
+### `WS /ws/analyze`
+Accepts raw little-endian PCM16 binary audio frames (default `16000 Hz` mono) and JSON control frames:
+- `{"type": "config", "sample_rate": 48000, "channels": 1}` — sets client PCM format (`8000–96000 Hz`, `1–2` channels; resampled to `16 kHz` mono).
+- `{"type": "flush"}` — forces final evaluation (`"is_final": true`) over the current `<= 6.0 s` buffer.
+- `{"type": "reset"}` — clears the buffer and quality-weighted EMA smoother.
+- `{"type": "ping"}` — returns `{"type": "pong"}`.
 
-**Time:** up to **6 hours**\
-· **AI:** [Gemini CLI](https://github.com/google-gemini/gemini-cli) routed through a key we give you (see [SETUP.md](https://github.com/digicrowapp/voice-attribute-assessment/blob/main/SETUP.md)).\
-Use it however you'd actually work.
+Malformed frames return `{"type": "error", ...}` without terminating the session. Buffers and smoother state are cleared on `reset` and on disconnect.
 
-- **Real-world audio** — calls have background, road, and environmental noise. Degrade gracefully and surface `audio_quality` rather than silently returning garbage.
-- **Latency** — aim for end-to-end inference under **500ms** on a 5-second chunk.
-- **Privacy** — treat audio as PII; don't persist it beyond the request. Note how you ensure that.
-- **Portability** — runs via `docker compose up` with no external deps beyond public model weights.
+---
 
-## Bonus
+## 4. Model Choices, Licenses & Calibration
 
-- **Real-time streaming** — a WebSocket endpoint emitting progressive predictions as chunks arrive.
-- **A second attribute** — add one of the other two.
-- **Eval harness** — a script that runs your model against a public dataset (e.g. Mozilla Common Voice) and prints accuracy + confidence calibration.
+| Attribute | Model | Format & Size | License | Why Chosen / Status |
+|---|---|---|---|---|
+| **Gender** *(Primary)* | `Alice-Sabrina-Ivy/voice-gender-classifier-onnx-q8-v2` | ECAPA-TDNN (`C=1024`), INT8 ONNX (`15.31 MB`) | **MIT** | High accuracy (`97.9%` selective on FLEURS `test`), noise/codec resilience, ~`110 ms` CPU inference on 5s audio, zero PyTorch runtime needed. `do_normalize=false` (log-mel + CMN inside graph). |
+| **Language** *(Secondary)* | `christopherthompson81/voxlingua107-lid-onnx` | ECAPA-TDNN (`107` classes), dynamically quantized to INT8 excluding the 2 DFT Conv1D nodes (`21.97 MB` vs `82.64 MB` FP32) | **Apache-2.0** | Run on a `3.0 s` active speech sub-window (`LANGUAGE_MAX_SECONDS=3.0`) so combined gender + language stays well under `500 ms` (`93.3%` selective accuracy on FLEURS `test`). Toggleable via `DIALFLO_ENABLE_LANGUAGE=false`. |
+| **Age Bracket** *(Evaluated, Left `unknown`)* | *(None shipped)* | — | — | Inspected `audeering/wav2vec2-large-robust-*` (`CC-BY-NC-SA-4.0`, non-commercial), `Cis-Labs/wav2vec2-large-robust-24-age-gender` (`1.27 GB`, `6.95 yr` MAE, `43.8%` decade acc), `empiriolabsai/speaker-age` (`2.32 GB`, misaligned decade labels), `versae/wav2vec2-base-finetuned-coscan-age_group` (`378 MB`, domain/bracket mismatch), and `griko/age_reg_ann_ecapa_timit` (TIMIT-only + `torch`/`tensorflow`). None fit our commercial license, `18-30/31-45/46-60/60+` calibration, or remaining `~225 ms` p95 CPU budget. |
 
-## Submitting your work
+---
 
-Reply to your invitation email with the repo link and we'll get back to you.
+## 5. Inference & Quality-Gating Pipeline
 
-## What's here
+1. **In-Memory Decoding (`app/helpers/decoder.py`):** `soundfile` (`io.BytesIO`) fast path for WAV/FLAC/OGG, falling back to an in-memory `ffmpeg` `pipe:0 -> pipe:1` subprocess (`-threads 1`, container header hinting) for WebM/Opus, MP3, and M4A; capped at `30.0 s`, normalized to `16 kHz` mono `float32`.
+2. **Quality Gating (`app/service/audio.py`):** Computes duration, RMS dBFS, clipping ratio, 20 ms frame spectral flatness, voice-band energy ratio (`80–3800 Hz`), stationary single/dual-tone rejection (`TONE_TOP_BINS=6`), active speech duration, and estimated SNR:
+   - `insufficient`: `< 0.5 s` duration, `< 0.45 s` active speech, near-silence, `> 15%` clipping, stationary/dial tones, or `< 3 dB` SNR -> skips ONNX and returns `"unknown"` (`0.0`).
+   - `degraded`: short speech (`< 1.5 s`), moderate clipping (`> 2%`), low volume, or `< 12 dB` SNR -> runs inference and scales confidence (`min(0.88, 0.85 * p)`).
+   - `good`: clean speech `>= 1.5 s`.
+3. **Inference & Calibration (`app/service/inference.py`):**
+   - Selects the highest-energy contiguous `5.0 s` speech window (`select_active_window`) for gender and `3.0 s` sub-window for language (`>= 1.0 s` minimum, `< 2.0 s` scaled by `0.78`).
+   - Applies temperature-scaled softmax (`T=1.4` gender, `T=1.1` language) and abstains to `"unknown"` below `0.65`.
+   - Runs in `asyncio.to_thread` with ONNX `intra_op_num_threads <= 2` and `allow_spinning=0` to avoid thread contention in containers.
 
-```
-app/
-  main.py        FastAPI skeleton — POST /analyze returning the contract (stubbed)
-  inference.py   predict() — IMPLEMENT your chosen attribute here
-  audio.py       audio loading/decoding helpers (stubs)
-tests/
-  test_analyze.py  a stub test to extend
-samples/
-  README.md      how to grab a sample audio clip (we don't ship audio)
-Dockerfile, docker-compose.yml, requirements.txt
-```
+---
 
-## Running it
+## 6. Measured Latency & Memory
 
-```bash
-pip install -r requirements.txt
-uvicorn app.main:app --reload       # on :8000
-# then POST an audio file to /analyze, and build your UI against it
-```
+| Environment / Workload | `p50` | `p95` | Notes |
+|---|---|---|---|
+| **Docker Linux Container (`5s` WAV, `POST /analyze`)** | **172.0 ms** | **241.0 ms** | Both gender + INT8 language active (`api` `processing_ms`, `n=7`) |
+| **Docker Linux Container (`5s` WebM/Opus, `POST /analyze`)** | **255.0 ms** | **361.9 ms** | Includes in-memory `ffmpeg` Opus decode (`n=7`) |
+| **Local Host Windows (`5s` real FLEURS WAV, `n=20`)** | **236.0 ms** | **353.1 ms** | Full HTTP E2E via `TestClient` |
+| **Local Host Windows (`5s` real FLEURS WebM/Opus, `n=20`)** | **269.8 ms** | **339.3 ms** | Full HTTP E2E via `TestClient` |
+| **Process RSS Memory (`gender-only` / `full`)** | `169.8 MB` | `209.9 MB` | Baseline imports `76.1 MB`; `+93.7 MB` gender; `+40.0 MB` language |
 
-## Suggested tools
+---
 
-`pyannote.audio` · `SpeechBrain` · `openSMILE` · `librosa` · `Whisper` · `FastAPI` · `ffmpeg` · Mozilla Common Voice · VoxCeleb — but use anything you like.
+## 7. Evaluation Methodology & Summary (`benchmarks/EVAL_CARD.md`)
 
-## A note
+Evaluated the single-instance `POST /analyze` pipeline on **200 balanced Google FLEURS `test` clips** (`100 en_us` + `100 hi_in`, `50 MALE + 50 FEMALE` each; speaker-disjoint from FLEURS `dev` used for threshold tuning) across 7 conditions plus **20 negative edge cases**:
 
-**Use the provided key** (see `SETUP.md`) for your AI usage.
+- **Clean (`n=200`):** Gender selective accuracy **0.9794** (`0.970` coverage, `0.9794` macro-F1, `0.0764` ECE; `en_us` `1.0000`, `hi_in` `0.9574`); Language selective accuracy **0.9325** (`0.815` coverage, `0.9632` macro-F1, `0.0879` ECE).
+- **Stress conditions:** Gender stays at **0.9785–0.9942** selective accuracy across `10 dB` / `5 dB` pink noise, `8 kHz` telephony, `16 kbps` Opus, `2s`, and `1s` chunks; `1s` language drops to `0.115` coverage (`0.7391` selective accuracy) because short clips are aggressively gated to `"unknown"`.
+- **Negative edge cases:** **20 / 20 passed** (silence, `<0.5s` bursts, white/pink noise, `35 Hz` rumble, `440 Hz` / `1000 Hz` / `350+440 Hz` tones, severe clipping, `-90 dBFS` signal, empty/corrupt/truncated headers -> `"insufficient"` + `"unknown"`; oversized -> HTTP `413`).
 
-Good luck, and have fun with it.
+---
+
+## 8. Privacy Guarantees
+
+- **Zero application disk persistence:** `load_audio` decodes strictly via `io.BytesIO` and `ffmpeg` `stdin`/`stdout` pipes (`pipe:0` / `pipe:1`). `/ws/analyze` buffers at most `6.0 s` (`~384 KB`) in RAM and clears both buffer and smoother state on `reset` and disconnect.
+- **Request cleanup:** `POST /analyze` releases the payload buffer and closes `UploadFile` in a `finally:` block. Verified `/tmp` inside the Docker container remains empty after uploads.
+- **Privacy-safe logging:** Logs emit only `contact_id`, byte count, `audio_quality`, quality reason, attribute predictions/confidences, and `processing_ms`—never audio bytes or filenames.
+
+---
+
+## 9. Limitations
+
+1. **Starlette `UploadFile` spooling `> 1 MB`:** Typical `5–15 s` WAV/WebM payloads (`< 1 MB`) stay in RAM; multipart payloads larger than `1 MB` are temporarily spooled by Starlette's `SpooledTemporaryFile` until `await audio.close()` removes them at request end.
+2. **FLEURS lacks `speaker_id`:** Although FLEURS `dev` and `test` have disjoint speakers, `test.tsv` has no `speaker_id` column, so utterances within the 200-clip sample may share anonymous speakers.
+3. **Language abstention & Indo-Aryan confusions:** High-precision thresholding (`0.65` + `degraded` scaling) abstains on `18.5%` of clean clips (`25%` on `hi_in`) and `88.5%` of `1s` clips; Hindi errors skew toward `gu`/`ur`/`pa` and `8 kHz` narrowband speech (`hi` selective recall `0.714`).
+4. **Hindi male gender recall & conservative `ECE`:** Clean `hi_in` male recall is `0.918` (`female: 1.000`), and the `0.85x` `degraded` multiplier intentionally under-reports confidence on noisy/low-gain clips (`ECE = 0.12–0.19`).
+5. **`age_bracket` unimplemented:** Returns `"unknown"` (`0.0`) rather than shipping a slow, non-commercial, or uncalibrated model.
