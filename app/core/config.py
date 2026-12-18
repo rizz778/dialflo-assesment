@@ -77,3 +77,18 @@ APP_TITLE = "Caller Attribute Inference"
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
 MAX_UPLOAD_BYTES = int(os.getenv("DIALFLO_MAX_UPLOAD_BYTES", str(15 * 1024 * 1024)))
 UPLOAD_READ_CHUNK_BYTES = 256 * 1024
+
+# --- WebSocket Streaming (/ws/analyze) ---
+WS_MAX_BUFFER_SECONDS = 6.0
+WS_MIN_INFER_SECONDS = 0.5
+WS_STEP_SECONDS = 0.5
+WS_LANGUAGE_MIN_SECONDS = 1.2
+WS_MAX_CHUNK_BYTES = 1024 * 1024
+WS_MIN_SAMPLE_RATE = 8000
+WS_MAX_SAMPLE_RATE = 96000
+WS_QUALITY_WEIGHTS = {
+    "good": 1.0,
+    "degraded": 0.45,
+    "insufficient": 0.0,
+}
+WS_EMA_BASE_ALPHA = 0.65
