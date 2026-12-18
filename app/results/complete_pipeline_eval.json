@@ -1,0 +1,174 @@
+{
+  "memory_and_footprint": {
+    "gender_model_mb": 15.31,
+    "language_model_int8_mb": 21.97,
+    "total_model_disk_mb": 37.28,
+    "rss_baseline_imports_mb": 76.11,
+    "rss_gender_only_mb": 169.84,
+    "rss_full_pipeline_mb": 209.87,
+    "rss_gender_delta_mb": 93.73,
+    "rss_language_delta_mb": 40.03
+  },
+  "gender_independence_check": {
+    "mismatches_vs_gender_only": 0,
+    "identical_to_standalone": true
+  },
+  "audio_quality_distribution": {
+    "degraded": 61,
+    "good": 135,
+    "insufficient": 4
+  },
+  "latency": {
+    "fleurs_full_utterances_200": {
+      "api_processing_ms_p50": 211.0,
+      "api_processing_ms_p95": 273.15,
+      "http_e2e_ms_p50": 218.11,
+      "http_e2e_ms_p95": 289.0
+    },
+    "real_5s_wav_n20": {
+      "http_e2e_ms_p50": 223.46,
+      "http_e2e_ms_p95": 242.55,
+      "max_ms": 247.71
+    },
+    "real_5s_webm_opus_n20": {
+      "http_e2e_ms_p50": 268.27,
+      "http_e2e_ms_p95": 314.38,
+      "max_ms": 332.19
+    }
+  },
+  "gender_metrics": {
+    "all_200": {
+      "n_total": 200,
+      "n_predicted": 196,
+      "unknown_count": 4,
+      "coverage": 0.98,
+      "selective_accuracy": 0.9592,
+      "end_to_end_accuracy": 0.94,
+      "selective_macro_f1": 0.9592,
+      "recall_by_class_known": {
+        "male": 0.92,
+        "female": 1.0
+      },
+      "ece_known": 0.0575,
+      "mean_conf_known": 0.9017,
+      "mean_conf_all": 0.8837
+    },
+    "en_us_100": {
+      "n_total": 100,
+      "n_predicted": 100,
+      "unknown_count": 0,
+      "coverage": 1.0,
+      "selective_accuracy": 1.0,
+      "end_to_end_accuracy": 1.0,
+      "selective_macro_f1": 1.0,
+      "recall_by_class_known": {
+        "male": 1.0,
+        "female": 1.0
+      },
+      "ece_known": 0.1231,
+      "mean_conf_known": 0.8769,
+      "mean_conf_all": 0.8769
+    },
+    "hi_in_100": {
+      "n_total": 100,
+      "n_predicted": 96,
+      "unknown_count": 4,
+      "coverage": 0.96,
+      "selective_accuracy": 0.9167,
+      "end_to_end_accuracy": 0.88,
+      "selective_macro_f1": 0.9165,
+      "recall_by_class_known": {
+        "male": 0.84,
+        "female": 1.0
+      },
+      "ece_known": 0.0413,
+      "mean_conf_known": 0.9275,
+      "mean_conf_all": 0.8904
+    },
+    "held_out_140": {
+      "n_total": 140,
+      "n_predicted": 138,
+      "unknown_count": 2,
+      "coverage": 0.9857,
+      "selective_accuracy": 0.9638,
+      "end_to_end_accuracy": 0.95,
+      "selective_macro_f1": 0.9637,
+      "recall_by_class_known": {
+        "male": 0.9333,
+        "female": 1.0
+      },
+      "ece_known": 0.0595,
+      "mean_conf_known": 0.9042,
+      "mean_conf_all": 0.8913
+    }
+  },
+  "language_metrics": {
+    "all_200": {
+      "n_total": 200,
+      "n_predicted": 155,
+      "unknown_count": 45,
+      "coverage": 0.775,
+      "selective_accuracy": 0.9484,
+      "end_to_end_accuracy": 0.735,
+      "selective_macro_f1": 0.971,
+      "recall_by_class_known": {
+        "en": 1.0,
+        "hi": 0.8904
+      },
+      "ece_known": 0.0682,
+      "mean_conf_known": 0.8922,
+      "mean_conf_all": 0.7871
+    },
+    "en_us_100": {
+      "n_total": 100,
+      "n_predicted": 82,
+      "unknown_count": 18,
+      "coverage": 0.82,
+      "selective_accuracy": 1.0,
+      "end_to_end_accuracy": 0.82,
+      "selective_macro_f1": 1.0,
+      "recall_by_class_known": {
+        "en": 1.0
+      },
+      "ece_known": 0.1147,
+      "mean_conf_known": 0.8853,
+      "mean_conf_all": 0.8146
+    },
+    "hi_in_100": {
+      "n_total": 100,
+      "n_predicted": 73,
+      "unknown_count": 27,
+      "coverage": 0.73,
+      "selective_accuracy": 0.8904,
+      "end_to_end_accuracy": 0.65,
+      "selective_macro_f1": 0.942,
+      "recall_by_class_known": {
+        "hi": 0.8904
+      },
+      "ece_known": 0.0487,
+      "mean_conf_known": 0.9,
+      "mean_conf_all": 0.7597
+    },
+    "held_out_140": {
+      "n_total": 140,
+      "n_predicted": 108,
+      "unknown_count": 32,
+      "coverage": 0.7714,
+      "selective_accuracy": 0.9444,
+      "end_to_end_accuracy": 0.7286,
+      "selective_macro_f1": 0.9688,
+      "recall_by_class_known": {
+        "en": 1.0,
+        "hi": 0.8824
+      },
+      "ece_known": 0.0545,
+      "mean_conf_known": 0.9005,
+      "mean_conf_all": 0.794
+    },
+    "top_misclassifications": {
+      "hi->gu": 6,
+      "hi->ur": 1,
+      "hi->pa": 1
+    }
+  }
+}
