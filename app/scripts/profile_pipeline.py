@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from app.core.config import TARGET_SR  # noqa: E402
+from app.core.settings import TARGET_SR  # noqa: E402
 from app.helpers.decoder import load_audio  # noqa: E402
 from app.helpers.signal import select_active_window  # noqa: E402
 from app.service.audio import analyze_audio_quality  # noqa: E402

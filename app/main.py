@@ -10,7 +10,7 @@ import logging
 from fastapi import FastAPI
 
 from app.apis import analyze_router, health_router, ui_router, ws_analyze_router
-from app.core.config import APP_TITLE, LOG_LEVEL
+from app.core.settings import APP_TITLE, LOG_LEVEL
 from app.service.inference import Predictor
 
 if not logging.getLogger("dialflo").handlers:

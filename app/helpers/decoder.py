@@ -15,7 +15,7 @@ import numpy as np
 import soundfile as sf
 from scipy.signal import resample, resample_poly
 
-from app.core.config import (
+from app.core.settings import (
     FFMPEG_TIMEOUT_SECONDS,
     MAX_AUDIO_SECONDS,
     MIN_AUDIO_PAYLOAD_BYTES,

@@ -6,8 +6,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 import app.apis.ws_analyze as ws_module
-from app.core.config import TARGET_SR, WS_MAX_BUFFER_SECONDS
 from app.core.schemas import Attribute
+from app.core.settings import TARGET_SR, WS_MAX_BUFFER_SECONDS
 from app.helpers.streaming import BoundedAudioBuffer, QualityWeightedSmoother
 from app.main import app
 from app.tests.test_audio import _make_speech_like_wave

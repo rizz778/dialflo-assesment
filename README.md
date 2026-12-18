@@ -10,7 +10,7 @@ Real-time CPU voice attribute inference service built with FastAPI and ONNX Runt
 app/
   main.py                  FastAPI app, Predictor startup warmup, router registration
   core/
-    config.py              Centralized thresholds, model IDs, latency/streaming constants
+    settings.py            Centralized Settings and calibrated thresholds/model/streaming constants
     schemas.py             Pydantic contracts (Attribute, AnalyzeResponse, StreamAnalyzeResponse)
   apis/
     health.py              GET /healthz

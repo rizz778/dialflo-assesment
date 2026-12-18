@@ -19,7 +19,8 @@ import numpy as np
 import onnxruntime as ort
 from huggingface_hub import hf_hub_download
 
-from app.core.config import (
+from app.core.schemas import Attribute
+from app.core.settings import (
     ENABLE_LANGUAGE_ID,
     GENDER_ID2LABEL,
     GENDER_MODEL_FILENAME,
@@ -43,7 +44,6 @@ from app.core.config import (
     TARGET_SR,
     UNKNOWN_THRESHOLD,
 )
-from app.core.schemas import Attribute
 from app.helpers.signal import (
     apply_quality_calibration,
     calibrated_softmax,

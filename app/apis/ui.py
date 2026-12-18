@@ -4,7 +4,7 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 
-from app.core.config import FRONTEND_INDEX_PATH
+from app.core.settings import FRONTEND_INDEX_PATH
 
 router = APIRouter(tags=["ui"])
 

@@ -6,7 +6,7 @@ import time
 import numpy as np
 import pytest
 
-from app.core.config import TARGET_SR
+from app.core.settings import TARGET_SR
 from app.helpers.signal import (
     apply_quality_calibration,
     calibrated_softmax,

@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from app.core.config import (
+from app.core.settings import (
     ACTIVE_ENERGY_FLOOR,
     ACTIVE_ENERGY_P90_RATIO,
     ACTIVE_FLATNESS_MAX,

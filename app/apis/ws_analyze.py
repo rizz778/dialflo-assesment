@@ -10,7 +10,8 @@ import uuid
 import numpy as np
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
-from app.core.config import (
+from app.core.schemas import Attribute, StreamAnalyzeResponse
+from app.core.settings import (
     TARGET_SR,
     WS_LANGUAGE_MIN_SECONDS,
     WS_MAX_BUFFER_SECONDS,
@@ -20,7 +21,6 @@ from app.core.config import (
     WS_MIN_SAMPLE_RATE,
     WS_STEP_SECONDS,
 )
-from app.core.schemas import Attribute, StreamAnalyzeResponse
 from app.helpers.streaming import BoundedAudioBuffer, QualityWeightedSmoother
 from app.service.audio import analyze_audio_quality
 from app.service.inference import Predictor

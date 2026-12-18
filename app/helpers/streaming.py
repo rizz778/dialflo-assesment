@@ -5,7 +5,8 @@ from collections import deque
 
 import numpy as np
 
-from app.core.config import (
+from app.core.schemas import Attribute
+from app.core.settings import (
     LANGUAGE_UNKNOWN_THRESHOLD,
     TARGET_SR,
     UNKNOWN_THRESHOLD,
@@ -13,7 +14,6 @@ from app.core.config import (
     WS_MAX_BUFFER_SECONDS,
     WS_QUALITY_WEIGHTS,
 )
-from app.core.schemas import Attribute
 from app.helpers.decoder import resample_audio
 
 

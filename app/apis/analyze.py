@@ -8,8 +8,8 @@ import uuid
 
 from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 
-from app.core.config import MAX_UPLOAD_BYTES, UPLOAD_READ_CHUNK_BYTES
 from app.core.schemas import AnalyzeResponse, Attribute
+from app.core.settings import MAX_UPLOAD_BYTES, UPLOAD_READ_CHUNK_BYTES
 from app.helpers.decoder import load_audio
 from app.service.audio import AudioDecodeError, analyze_audio_quality
 from app.service.inference import Predictor

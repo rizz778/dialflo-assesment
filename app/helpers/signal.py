@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from app.core.config import (
+from app.core.settings import (
     DEGRADED_CONFIDENCE_CAP,
     DEGRADED_CONFIDENCE_SCALE,
     MAX_INFER_SECONDS,
