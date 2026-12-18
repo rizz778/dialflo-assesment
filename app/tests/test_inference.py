@@ -12,13 +12,14 @@ from app.helpers.signal import (
     calibrated_softmax,
     select_active_window,
 )
+from app.main import predictor as shared_predictor
 from app.service.inference import Predictor
 from app.tests.test_audio import _make_speech_like_wave
 
 
 @pytest.fixture(scope="module")
 def predictor() -> Predictor:
-    return Predictor()
+    return shared_predictor
 
 
 def test_select_active_window_picks_highest_energy_segment():

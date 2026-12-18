@@ -135,7 +135,7 @@ def _create_cpu_session(model_path: Path) -> ort.InferenceSession:
     cpu_count = os.cpu_count() or ONNX_MAX_INTRA_THREADS
     sess_opts.intra_op_num_threads = min(ONNX_MAX_INTRA_THREADS, max(1, cpu_count))
     sess_opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
-    sess_opts.add_session_config_entry("session.intra_op.allow_spinning", "1")
+    sess_opts.add_session_config_entry("session.intra_op.allow_spinning", "0")
     return ort.InferenceSession(
         str(model_path),
         sess_options=sess_opts,
@@ -169,7 +169,7 @@ class Predictor:
         resolved_path = resolve_model_path(model_path)
         self.session = _create_cpu_session(resolved_path)
         self.input_name = self.session.get_inputs()[0].name
-        self._warmup(self.session, self.input_name)
+        self._warmup(self.session, self.input_name, self.max_infer_seconds)
 
         self.language_session: ort.InferenceSession | None = None
         self.language_input_name: str | None = None
@@ -183,14 +183,19 @@ class Predictor:
                 self.language_session = _create_cpu_session(lang_path)
                 self.language_input_name = self.language_session.get_inputs()[0].name
                 self.language_id2iso = id2iso
-                self._warmup(self.language_session, self.language_input_name)
+                self._warmup(
+                    self.language_session,
+                    self.language_input_name,
+                    self.language_max_seconds,
+                )
             except Exception as exc:
                 logger.warning("Language identification disabled due to load failure: %s", exc)
                 self.language_session = None
 
     @staticmethod
-    def _warmup(session: ort.InferenceSession, input_name: str) -> None:
-        dummy = np.zeros((1, TARGET_SR), dtype=np.float32)
+    def _warmup(session: ort.InferenceSession, input_name: str, seconds: float) -> None:
+        samples = max(TARGET_SR, int(round(seconds * TARGET_SR)))
+        dummy = np.zeros((1, samples), dtype=np.float32)
         session.run(None, {input_name: dummy})
 
     def _infer_gender_window(self, window: np.ndarray, sr: int, quality: str) -> Attribute:
