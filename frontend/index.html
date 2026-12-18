@@ -13,7 +13,6 @@
       --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-dark: #0284c7;
       --good: #22c55e;
       --degraded: #f59e0b;
       --insufficient: #ef4444;
@@ -31,7 +30,7 @@
     }
     .card {
       width: 100%;
-      max-width: 560px;
+      max-width: 620px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -43,10 +42,34 @@
       font-size: 1.35rem;
     }
     .subtitle {
-      margin: 0 0 1.25rem;
+      margin: 0 0 1rem;
       color: var(--muted);
       font-size: 0.92rem;
     }
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.15rem;
+      padding-bottom: 0.65rem;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
     .controls {
       display: flex;
       flex-wrap: wrap;
@@ -120,6 +143,7 @@
       border-top: 1px solid var(--border);
       padding-top: 1rem;
     }
+    .results.visible { display: block; }
     .grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -140,7 +164,7 @@
       margin-bottom: 0.25rem;
     }
     .metric-value {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 700;
       text-transform: capitalize;
     }
@@ -166,7 +190,35 @@
       height: 100%;
       width: 0%;
       background: var(--accent);
-      transition: width 180ms ease-out;
+      transition: width 150ms ease-out;
+    }
+    .meter-box {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.7rem 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .meter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 0.45rem;
+    }
+    .meter-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #38bdf8, #f59e0b);
+      transition: width 60ms linear;
     }
     .raw-meta {
       font-size: 0.8rem;
@@ -174,58 +226,171 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       word-break: break-all;
     }
+    .event-log {
+      margin-top: 0.85rem;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.8rem;
+      max-height: 150px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .event-log div { margin-bottom: 0.2rem; }
   </style>
 </head>
 <body>
   <main class="card">
     <h1>Caller Attribute Inference</h1>
-    <p class="subtitle">Upload or record speech audio to infer caller gender in memory (zero audio storage).</p>
+    <p class="subtitle">Infer caller gender and language in memory (zero audio persistence).</p>
 
-    <div class="controls">
-      <input id="audioFile" type="file" accept="audio/*,.wav,.mp3,.webm,.ogg,.m4a" />
-      <button id="recordBtn" type="button" class="secondary">Record Mic</button>
-      <button id="analyzeBtn" type="button" disabled>Analyze</button>
+    <div class="tabs" role="tablist">
+      <button id="tabUploadBtn" type="button" class="tab-btn active" role="tab" aria-selected="true">Upload / Record</button>
+      <button id="tabLiveBtn" type="button" class="tab-btn" role="tab" aria-selected="false">Live Mic</button>
     </div>
 
-    <div id="fileMeta" class="file-meta">Select an audio file or record from your microphone.</div>
-    <audio id="player" controls></audio>
-
-    <div id="statusBox" class="status" role="status" aria-live="polite"></div>
-
-    <section id="resultsBox" class="results" aria-label="Prediction Results">
-      <div class="grid">
-        <div class="metric">
-          <div class="metric-label">Gender Prediction</div>
-          <div id="predValue" class="metric-value">—</div>
-        </div>
-        <div class="metric">
-          <div class="metric-label">Gender Confidence</div>
-          <div id="confValue" class="metric-value">—</div>
-          <div class="bar-track"><div id="confBar" class="bar-fill"></div></div>
-        </div>
-        <div class="metric">
-          <div class="metric-label">Language Prediction</div>
-          <div id="langValue" class="metric-value">—</div>
-        </div>
-        <div class="metric">
-          <div class="metric-label">Language Confidence</div>
-          <div id="langConfValue" class="metric-value">—</div>
-          <div class="bar-track"><div id="langConfBar" class="bar-fill"></div></div>
-        </div>
-        <div class="metric">
-          <div class="metric-label">Audio Quality</div>
-          <div id="qualityValue" class="metric-value">—</div>
-        </div>
-        <div class="metric">
-          <div class="metric-label">Processing Time</div>
-          <div id="latencyValue" class="metric-value">—</div>
-        </div>
+    <!-- Upload / Record Tab -->
+    <section id="uploadPanel" class="panel active" role="tabpanel">
+      <div class="controls">
+        <input id="audioFile" type="file" accept="audio/*,.wav,.mp3,.webm,.ogg,.m4a" />
+        <button id="recordBtn" type="button" class="secondary">Record Mic</button>
+        <button id="analyzeBtn" type="button" disabled>Analyze</button>
       </div>
-      <div id="metaLine" class="raw-meta"></div>
+
+      <div id="fileMeta" class="file-meta">Select an audio file or record from your microphone.</div>
+      <audio id="player" controls></audio>
+
+      <div id="statusBox" class="status" role="status" aria-live="polite"></div>
+
+      <section id="resultsBox" class="results" aria-label="Prediction Results">
+        <div class="grid">
+          <div class="metric">
+            <div class="metric-label">Gender Prediction</div>
+            <div id="predValue" class="metric-value">—</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Gender Confidence</div>
+            <div id="confValue" class="metric-value">—</div>
+            <div class="bar-track"><div id="confBar" class="bar-fill"></div></div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Language Prediction</div>
+            <div id="langValue" class="metric-value">—</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Language Confidence</div>
+            <div id="langConfValue" class="metric-value">—</div>
+            <div class="bar-track"><div id="langConfBar" class="bar-fill"></div></div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Audio Quality</div>
+            <div id="qualityValue" class="metric-value">—</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Processing Time</div>
+            <div id="latencyValue" class="metric-value">—</div>
+          </div>
+        </div>
+        <div id="metaLine" class="raw-meta"></div>
+      </section>
+    </section>
+
+    <!-- Live Mic Streaming Tab -->
+    <section id="livePanel" class="panel" role="tabpanel">
+      <div class="controls">
+        <button id="startLiveBtn" type="button">Start Live Mic</button>
+        <button id="stopLiveBtn" type="button" class="secondary" disabled>Stop &amp; Flush</button>
+        <button id="resetLiveBtn" type="button" class="secondary">Reset</button>
+      </div>
+
+      <div class="meter-box">
+        <div class="meter-header">
+          <span id="liveModeText">Capture: Idle</span>
+          <span id="micLevelText">Level: 0% (-inf dBFS)</span>
+        </div>
+        <div class="meter-track"><div id="micMeterBar" class="meter-fill"></div></div>
+      </div>
+
+      <div id="liveStatusBox" class="status" role="status" aria-live="polite"></div>
+
+      <section id="liveResultsBox" class="results visible" aria-label="Live Streaming Predictions">
+        <div class="grid">
+          <div class="metric">
+            <div class="metric-label">Gender Prediction</div>
+            <div id="livePredValue" class="metric-value">—</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Gender Confidence</div>
+            <div id="liveConfValue" class="metric-value">—</div>
+            <div class="bar-track"><div id="liveConfBar" class="bar-fill"></div></div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Language Prediction</div>
+            <div id="liveLangValue" class="metric-value">—</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Language Confidence</div>
+            <div id="liveLangConfValue" class="metric-value">—</div>
+            <div class="bar-track"><div id="liveLangConfBar" class="bar-fill"></div></div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Audio Quality</div>
+            <div id="liveQualityValue" class="metric-value">—</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Processing / Buffer</div>
+            <div id="liveLatencyValue" class="metric-value">—</div>
+          </div>
+        </div>
+        <div id="liveMetaLine" class="raw-meta">Waiting for audio stream...</div>
+      </section>
+
+      <div id="liveEventLog" class="event-log" aria-label="Streaming Event Log">
+        <div>Ready. Click "Start Live Mic" to stream PCM16 audio to /ws/analyze.</div>
+      </div>
     </section>
   </main>
 
   <script>
+    // --- Tab Switching ---
+    const tabUploadBtn = document.getElementById("tabUploadBtn");
+    const tabLiveBtn = document.getElementById("tabLiveBtn");
+    const uploadPanel = document.getElementById("uploadPanel");
+    const livePanel = document.getElementById("livePanel");
+
+    function switchTab(target) {
+      const isUpload = target === "upload";
+      tabUploadBtn.classList.toggle("active", isUpload);
+      tabLiveBtn.classList.toggle("active", !isUpload);
+      tabUploadBtn.setAttribute("aria-selected", String(isUpload));
+      tabLiveBtn.setAttribute("aria-selected", String(!isUpload));
+      uploadPanel.classList.toggle("active", isUpload);
+      livePanel.classList.toggle("active", !isUpload);
+    }
+
+    tabUploadBtn.addEventListener("click", () => switchTab("upload"));
+    tabLiveBtn.addEventListener("click", () => switchTab("live"));
+
+    // --- Shared UI Helpers ---
+    function renderQualityBadge(container, quality) {
+      const qual = ["good", "degraded", "insufficient"].includes(quality)
+        ? quality
+        : "insufficient";
+      const badge = document.createElement("span");
+      badge.className = `badge ${qual}`;
+      badge.textContent = qual;
+      container.replaceChildren(badge);
+    }
+
+    function setBoxStatus(box, kind, message) {
+      box.className = kind ? `status ${kind}` : "status";
+      box.textContent = message || "";
+    }
+
+    // --- Upload / Record Flow ---
     const fileInput = document.getElementById("audioFile");
     const recordBtn = document.getElementById("recordBtn");
     const analyzeBtn = document.getElementById("analyzeBtn");
@@ -250,11 +415,6 @@
     let mediaRecorder = null;
     let recordedChunks = [];
 
-    function setStatus(kind, message) {
-      statusBox.className = kind ? `status ${kind}` : "status";
-      statusBox.textContent = message || "";
-    }
-
     function setPreview(blob, filename) {
       selectedBlob = blob;
       selectedName = filename;
@@ -267,7 +427,7 @@
       analyzeBtn.disabled = false;
       const kb = (blob.size / 1024).toFixed(1);
       fileMeta.textContent = `Ready: ${filename} (${kb} KB)`;
-      setStatus("", "");
+      setBoxStatus(statusBox, "", "");
     }
 
     fileInput.addEventListener("change", () => {
@@ -282,7 +442,7 @@
         return;
       }
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setStatus("error", "Microphone recording is not supported in this browser.");
+        setBoxStatus(statusBox, "error", "Microphone recording is not supported in this browser.");
         return;
       }
       try {
@@ -309,22 +469,22 @@
         mediaRecorder.start();
         recordBtn.textContent = "Stop Recording";
         recordBtn.classList.add("recording");
-        setStatus("loading", "Recording from microphone... Click 'Stop Recording' when finished.");
+        setBoxStatus(statusBox, "loading", "Recording from microphone... Click 'Stop Recording' when finished.");
       } catch (err) {
-        setStatus("error", `Microphone access failed: ${err.message || err}`);
+        setBoxStatus(statusBox, "error", `Microphone access failed: ${err.message || err}`);
       }
     });
 
     analyzeBtn.addEventListener("click", async () => {
       if (!selectedBlob) {
-        setStatus("error", "Please select or record an audio file first.");
+        setBoxStatus(statusBox, "error", "Please select or record an audio file first.");
         return;
       }
 
       analyzeBtn.disabled = true;
       recordBtn.disabled = true;
       resultsBox.style.display = "none";
-      setStatus("loading", "Analyzing audio...");
+      setBoxStatus(statusBox, "loading", "Analyzing audio...");
 
       try {
         const form = new FormData();
@@ -340,7 +500,6 @@
 
         const gender = payload.gender || { prediction: "unknown", confidence: 0 };
         const pct = Math.round((Number(gender.confidence) || 0) * 1000) / 10;
-
         predValue.textContent = gender.prediction;
         confValue.textContent = `${pct.toFixed(1)}% (${Number(gender.confidence).toFixed(4)})`;
         confBar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
@@ -351,25 +510,405 @@
         langConfValue.textContent = `${langPct.toFixed(1)}% (${Number(lang.confidence).toFixed(4)})`;
         langConfBar.style.width = `${Math.min(100, Math.max(0, langPct))}%`;
 
-        const qual = ["good", "degraded", "insufficient"].includes(payload.audio_quality)
-          ? payload.audio_quality
-          : "insufficient";
-        const badge = document.createElement("span");
-        badge.className = `badge ${qual}`;
-        badge.textContent = qual;
-        qualityValue.replaceChildren(badge);
+        renderQualityBadge(qualityValue, payload.audio_quality);
         latencyValue.textContent = `${payload.processing_ms} ms`;
 
         metaLine.textContent =
           `contact_id=${payload.contact_id} | age=${payload.age_bracket?.prediction || "unknown"} | lang=${payload.language?.prediction || "unknown"}`;
 
-        setStatus("", "");
+        setBoxStatus(statusBox, "", "");
         resultsBox.style.display = "block";
       } catch (err) {
-        setStatus("error", `Analysis failed: ${err.message || err}`);
+        setBoxStatus(statusBox, "error", `Analysis failed: ${err.message || err}`);
       } finally {
         analyzeBtn.disabled = !selectedBlob;
         recordBtn.disabled = false;
+      }
+    });
+
+    // --- Live Mic WebSocket Streaming (/ws/analyze) ---
+    const startLiveBtn = document.getElementById("startLiveBtn");
+    const stopLiveBtn = document.getElementById("stopLiveBtn");
+    const resetLiveBtn = document.getElementById("resetLiveBtn");
+    const liveModeText = document.getElementById("liveModeText");
+    const micLevelText = document.getElementById("micLevelText");
+    const micMeterBar = document.getElementById("micMeterBar");
+    const liveStatusBox = document.getElementById("liveStatusBox");
+
+    const livePredValue = document.getElementById("livePredValue");
+    const liveConfValue = document.getElementById("liveConfValue");
+    const liveConfBar = document.getElementById("liveConfBar");
+    const liveLangValue = document.getElementById("liveLangValue");
+    const liveLangConfValue = document.getElementById("liveLangConfValue");
+    const liveLangConfBar = document.getElementById("liveLangConfBar");
+    const liveQualityValue = document.getElementById("liveQualityValue");
+    const liveLatencyValue = document.getElementById("liveLatencyValue");
+    const liveMetaLine = document.getElementById("liveMetaLine");
+    const liveEventLog = document.getElementById("liveEventLog");
+
+    let liveWs = null;
+    let liveStream = null;
+    let liveAudioCtx = null;
+    let liveSource = null;
+    let liveWorkletNode = null;
+    let liveScriptNode = null;
+    let liveSilentGain = null;
+    let liveWorkletUrl = null;
+    let flushCloseTimer = null;
+    let isStoppingLive = false;
+
+    const WORKLET_CODE = `
+      class Pcm16CaptureProcessor extends AudioWorkletProcessor {
+        constructor(options) {
+          super();
+          const sr = (options && options.processorOptions && options.processorOptions.sampleRate) || sampleRate;
+          this.batchSize = Math.max(1024, Math.round(sr * 0.25));
+          this.buffer = new Float32Array(this.batchSize);
+          this.offset = 0;
+        }
+        process(inputs) {
+          const input = inputs[0];
+          if (!input || !input[0]) return true;
+          const channel = input[0];
+          for (let i = 0; i < channel.length; i++) {
+            this.buffer[this.offset++] = channel[i];
+            if (this.offset >= this.batchSize) {
+              this.flushFrame(this.batchSize);
+            }
+          }
+          return true;
+        }
+        flushFrame(count) {
+          const pcm = new Int16Array(count);
+          let sumSq = 0;
+          for (let i = 0; i < count; i++) {
+            const s = Math.max(-1, Math.min(1, this.buffer[i]));
+            sumSq += s * s;
+            pcm[i] = s < 0 ? Math.round(s * 32768) : Math.round(s * 32767);
+          }
+          const rms = Math.sqrt(sumSq / count);
+          this.port.postMessage({ pcm: pcm.buffer, rms }, [pcm.buffer]);
+          this.offset = 0;
+        }
+      }
+      registerProcessor("pcm16-capture-processor", Pcm16CaptureProcessor);
+    `;
+
+    function appendLiveLog(message) {
+      const entry = document.createElement("div");
+      const ts = new Date().toLocaleTimeString();
+      entry.textContent = `[${ts}] ${message}`;
+      liveEventLog.appendChild(entry);
+      while (liveEventLog.children.length > 50) {
+        liveEventLog.removeChild(liveEventLog.firstChild);
+      }
+      liveEventLog.scrollTop = liveEventLog.scrollHeight;
+    }
+
+    function updateMicMeter(rms) {
+      const db = rms > 1e-6 ? 20 * Math.log10(rms) : -100;
+      const pct = Math.min(100, Math.max(0, Math.round(((db + 60) / 60) * 100)));
+      micMeterBar.style.width = `${pct}%`;
+      micLevelText.textContent = rms > 1e-6
+        ? `Level: ${pct}% (${db.toFixed(1)} dBFS)`
+        : "Level: 0% (-inf dBFS)";
+    }
+
+    function clearLiveDisplays() {
+      livePredValue.textContent = "—";
+      liveConfValue.textContent = "—";
+      liveConfBar.style.width = "0%";
+      liveLangValue.textContent = "—";
+      liveLangConfValue.textContent = "—";
+      liveLangConfBar.style.width = "0%";
+      liveQualityValue.textContent = "—";
+      liveLatencyValue.textContent = "—";
+      liveMetaLine.textContent = "Waiting for audio stream...";
+      updateMicMeter(0);
+    }
+
+    function applyLivePrediction(payload) {
+      const gender = payload.gender || { prediction: "unknown", confidence: 0 };
+      const gPct = Math.round((Number(gender.confidence) || 0) * 1000) / 10;
+      livePredValue.textContent = gender.prediction;
+      liveConfValue.textContent = `${gPct.toFixed(1)}% (${Number(gender.confidence).toFixed(4)})`;
+      liveConfBar.style.width = `${Math.min(100, Math.max(0, gPct))}%`;
+
+      const lang = payload.language || { prediction: "unknown", confidence: 0 };
+      const lPct = Math.round((Number(lang.confidence) || 0) * 1000) / 10;
+      liveLangValue.textContent = lang.prediction;
+      liveLangConfValue.textContent = `${lPct.toFixed(1)}% (${Number(lang.confidence).toFixed(4)})`;
+      liveLangConfBar.style.width = `${Math.min(100, Math.max(0, lPct))}%`;
+
+      renderQualityBadge(liveQualityValue, payload.audio_quality);
+      liveLatencyValue.textContent = `${payload.processing_ms} ms / ${Number(payload.buffered_seconds || 0).toFixed(1)}s`;
+      liveMetaLine.textContent =
+        `contact_id=${payload.contact_id} | final=${Boolean(payload.is_final)} | buf=${Number(payload.buffered_seconds || 0).toFixed(2)}s`;
+
+      appendLiveLog(
+        `${payload.is_final ? "FINAL" : "STEP"} buf=${Number(payload.buffered_seconds || 0).toFixed(2)}s qual=${payload.audio_quality} gender=${gender.prediction}(${Number(gender.confidence).toFixed(2)}) lang=${lang.prediction}(${Number(lang.confidence).toFixed(2)}) ${payload.processing_ms}ms`
+      );
+    }
+
+    function teardownAudioCapture() {
+      if (liveWorkletNode) {
+        try { liveWorkletNode.port.onmessage = null; liveWorkletNode.disconnect(); } catch (_) {}
+        liveWorkletNode = null;
+      }
+      if (liveScriptNode) {
+        try { liveScriptNode.onaudioprocess = null; liveScriptNode.disconnect(); } catch (_) {}
+        liveScriptNode = null;
+      }
+      if (liveSource) {
+        try { liveSource.disconnect(); } catch (_) {}
+        liveSource = null;
+      }
+      if (liveSilentGain) {
+        try { liveSilentGain.disconnect(); } catch (_) {}
+        liveSilentGain = null;
+      }
+      if (liveStream) {
+        liveStream.getTracks().forEach((t) => t.stop());
+        liveStream = null;
+      }
+      if (liveAudioCtx) {
+        liveAudioCtx.close().catch(() => {});
+        liveAudioCtx = null;
+      }
+      if (liveWorkletUrl) {
+        URL.revokeObjectURL(liveWorkletUrl);
+        liveWorkletUrl = null;
+      }
+      updateMicMeter(0);
+    }
+
+    function sendPcm16Buffer(arrayBuffer, rms) {
+      updateMicMeter(rms);
+      if (liveWs && liveWs.readyState === WebSocket.OPEN) {
+        liveWs.send(arrayBuffer);
+      }
+    }
+
+    function describeMicError(err) {
+      const name = err && err.name ? err.name : "";
+      if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+        return "Microphone permission was denied. Allow mic access in your browser settings and try again.";
+      }
+      if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+        return "No microphone device was found.";
+      }
+      if (name === "NotReadableError") {
+        return "Microphone is already in use by another application.";
+      }
+      return `Unable to access microphone: ${err && err.message ? err.message : err}`;
+    }
+
+    async function setupAudioCapture(stream, sampleRateHint) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) {
+        throw new Error("Web Audio API is not supported in this browser.");
+      }
+      liveAudioCtx = new AudioCtx({ sampleRate: sampleRateHint });
+      if (liveAudioCtx.state === "suspended") {
+        await liveAudioCtx.resume();
+      }
+      liveSource = liveAudioCtx.createMediaStreamSource(stream);
+      liveSilentGain = liveAudioCtx.createGain();
+      liveSilentGain.gain.value = 0;
+
+      // Primary: AudioWorklet; Fallback: ScriptProcessorNode
+      if (liveAudioCtx.audioWorklet && typeof AudioWorkletNode !== "undefined") {
+        try {
+          const blob = new Blob([WORKLET_CODE], { type: "application/javascript" });
+          liveWorkletUrl = URL.createObjectURL(blob);
+          await liveAudioCtx.audioWorklet.addModule(liveWorkletUrl);
+          liveWorkletNode = new AudioWorkletNode(liveAudioCtx, "pcm16-capture-processor", {
+            processorOptions: { sampleRate: liveAudioCtx.sampleRate },
+          });
+          liveWorkletNode.port.onmessage = (event) => {
+            if (event.data && event.data.pcm) {
+              sendPcm16Buffer(event.data.pcm, event.data.rms || 0);
+            }
+          };
+          liveSource.connect(liveWorkletNode);
+          liveWorkletNode.connect(liveSilentGain);
+          liveSilentGain.connect(liveAudioCtx.destination);
+          liveModeText.textContent = `Capture: AudioWorklet @ ${Math.round(liveAudioCtx.sampleRate)} Hz`;
+          appendLiveLog(`AudioWorklet initialized (${Math.round(liveAudioCtx.sampleRate)} Hz)`);
+          return Math.round(liveAudioCtx.sampleRate);
+        } catch (workletErr) {
+          appendLiveLog(`AudioWorklet unavailable (${workletErr.message}); falling back to ScriptProcessor`);
+        }
+      }
+
+      if (typeof liveAudioCtx.createScriptProcessor !== "function") {
+        throw new Error("Neither AudioWorklet nor ScriptProcessorNode is supported.");
+      }
+
+      const bufSize = 4096;
+      const targetBatch = Math.max(4096, Math.round(liveAudioCtx.sampleRate * 0.25));
+      let fallbackAcc = new Float32Array(targetBatch);
+      let fallbackOffset = 0;
+
+      liveScriptNode = liveAudioCtx.createScriptProcessor(bufSize, 1, 1);
+      liveScriptNode.onaudioprocess = (event) => {
+        const input = event.inputBuffer.getChannelData(0);
+        for (let i = 0; i < input.length; i++) {
+          fallbackAcc[fallbackOffset++] = input[i];
+          if (fallbackOffset >= targetBatch) {
+            const pcm = new Int16Array(targetBatch);
+            let sumSq = 0;
+            for (let j = 0; j < targetBatch; j++) {
+              const s = Math.max(-1, Math.min(1, fallbackAcc[j]));
+              sumSq += s * s;
+              pcm[j] = s < 0 ? Math.round(s * 32768) : Math.round(s * 32767);
+            }
+            sendPcm16Buffer(pcm.buffer, Math.sqrt(sumSq / targetBatch));
+            fallbackOffset = 0;
+          }
+        }
+      };
+      liveSource.connect(liveScriptNode);
+      liveScriptNode.connect(liveSilentGain);
+      liveSilentGain.connect(liveAudioCtx.destination);
+      liveModeText.textContent = `Capture: ScriptProcessor fallback @ ${Math.round(liveAudioCtx.sampleRate)} Hz`;
+      appendLiveLog(`ScriptProcessor fallback initialized (${Math.round(liveAudioCtx.sampleRate)} Hz)`);
+      return Math.round(liveAudioCtx.sampleRate);
+    }
+
+    startLiveBtn.addEventListener("click", async () => {
+      if (liveWs) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        const msg = "Microphone access requires a browser with navigator.mediaDevices.getUserMedia (HTTPS or localhost).";
+        setBoxStatus(liveStatusBox, "error", msg);
+        appendLiveLog(`ERROR: ${msg}`);
+        return;
+      }
+
+      isStoppingLive = false;
+      startLiveBtn.disabled = true;
+      setBoxStatus(liveStatusBox, "loading", "Requesting microphone access...");
+
+      try {
+        liveStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            channelCount: 1,
+            echoCancellation: true,
+            noiseSuppression: true,
+          },
+        });
+      } catch (err) {
+        const msg = describeMicError(err);
+        setBoxStatus(liveStatusBox, "error", msg);
+        appendLiveLog(`MIC ERROR: ${msg}`);
+        startLiveBtn.disabled = false;
+        return;
+      }
+
+      const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
+      const wsUrl = `${wsProto}//${window.location.host}/ws/analyze`;
+      liveWs = new WebSocket(wsUrl);
+      liveWs.binaryType = "arraybuffer";
+
+      liveWs.addEventListener("open", async () => {
+        appendLiveLog("WebSocket connected to /ws/analyze");
+        try {
+          const actualSr = await setupAudioCapture(liveStream, 16000);
+          liveWs.send(JSON.stringify({ type: "config", sample_rate: actualSr, channels: 1 }));
+          stopLiveBtn.disabled = false;
+          startLiveBtn.classList.add("recording");
+          setBoxStatus(liveStatusBox, "loading", "Streaming live microphone audio...");
+        } catch (captureErr) {
+          const msg = describeMicError(captureErr);
+          setBoxStatus(liveStatusBox, "error", msg);
+          appendLiveLog(`CAPTURE ERROR: ${msg}`);
+          teardownAudioCapture();
+          if (liveWs) liveWs.close(1000, "capture_failed");
+        }
+      });
+
+      liveWs.addEventListener("message", (event) => {
+        let msg;
+        try {
+          msg = JSON.parse(event.data);
+        } catch (_) {
+          appendLiveLog("Received non-JSON WebSocket frame");
+          return;
+        }
+        if (msg.type === "prediction") {
+          applyLivePrediction(msg);
+          if (msg.is_final && isStoppingLive) {
+            if (flushCloseTimer) {
+              clearTimeout(flushCloseTimer);
+              flushCloseTimer = null;
+            }
+            if (liveWs && liveWs.readyState === WebSocket.OPEN) {
+              liveWs.close(1000, "flush_complete");
+            }
+          }
+        } else if (msg.type === "configured") {
+          appendLiveLog(`Configured stream: ${msg.sample_rate} Hz, ch=${msg.channels}`);
+        } else if (msg.type === "reset") {
+          clearLiveDisplays();
+          appendLiveLog("Buffer & smoother reset");
+        } else if (msg.type === "error") {
+          setBoxStatus(liveStatusBox, "error", msg.detail || "Streaming error");
+          appendLiveLog(`SERVER ERROR: ${msg.detail || "unknown"}`);
+        }
+      });
+
+      liveWs.addEventListener("error", () => {
+        setBoxStatus(liveStatusBox, "error", "WebSocket connection error.");
+        appendLiveLog("WebSocket error");
+      });
+
+      liveWs.addEventListener("close", (ev) => {
+        if (flushCloseTimer) {
+          clearTimeout(flushCloseTimer);
+          flushCloseTimer = null;
+        }
+        teardownAudioCapture();
+        liveWs = null;
+        isStoppingLive = false;
+        startLiveBtn.disabled = false;
+        startLiveBtn.classList.remove("recording");
+        stopLiveBtn.disabled = true;
+        liveModeText.textContent = "Capture: Idle";
+        if (!liveStatusBox.classList.contains("error")) {
+          setBoxStatus(liveStatusBox, "", "");
+        }
+        appendLiveLog(`WebSocket closed (code=${ev.code})`);
+      });
+    });
+
+    stopLiveBtn.addEventListener("click", () => {
+      if (!liveWs) return;
+      isStoppingLive = true;
+      stopLiveBtn.disabled = true;
+      teardownAudioCapture();
+      setBoxStatus(liveStatusBox, "loading", "Flushing final buffer...");
+      if (liveWs.readyState === WebSocket.OPEN) {
+        liveWs.send(JSON.stringify({ type: "flush" }));
+        appendLiveLog("Sent flush; awaiting final prediction...");
+        flushCloseTimer = setTimeout(() => {
+          if (liveWs && liveWs.readyState === WebSocket.OPEN) {
+            liveWs.close(1000, "flush_timeout");
+          }
+        }, 1500);
+      } else {
+        liveWs.close(1000, "stopped");
+      }
+    });
+
+    resetLiveBtn.addEventListener("click", () => {
+      if (liveWs && liveWs.readyState === WebSocket.OPEN) {
+        liveWs.send(JSON.stringify({ type: "reset" }));
+        setBoxStatus(liveStatusBox, "loading", "Streaming reset — waiting for new speech...");
+      } else {
+        clearLiveDisplays();
+        setBoxStatus(liveStatusBox, "", "");
+        liveEventLog.replaceChildren();
+        appendLiveLog("Cleared local live view.");
       }
     });
   </script>

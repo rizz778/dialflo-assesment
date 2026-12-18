@@ -59,6 +59,9 @@ def test_ui_index_served():
     assert "text/html" in res.headers["content-type"]
     assert 'fetch("/analyze"' in res.text
     assert 'id="audioFile"' in res.text
+    assert "/ws/analyze" in res.text
+    assert "AudioWorkletNode" in res.text
+    assert "createScriptProcessor" in res.text
 
 
 def test_analyze_valid_wav_and_5s_latency():
