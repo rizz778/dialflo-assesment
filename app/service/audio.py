@@ -37,7 +37,8 @@ from app.core.config import (
     SPEECH_BAND_LOW_HZ,
     TARGET_SR,
     TONE_DB_STD_MAX,
-    TONE_TOP2_POWER_RATIO_MIN,
+    TONE_TOP_BINS,
+    TONE_TOP_POWER_RATIO_MIN,
 )
 from app.helpers.decoder import AudioDecodeError, load_audio
 
@@ -159,13 +160,14 @@ def analyze_audio_quality(wave: np.ndarray, sr: int) -> AudioQualityReport:
     arith_mean = np.mean(band_power, axis=1)
     spectral_flatness = geo_mean / arith_mean
 
-    # Reject stationary pure tones / dial tones (near-constant energy + single-bin spike).
+    # Reject stationary pure tones / dial tones (near-constant energy + few narrowband bins).
     mean_power_spectrum = np.mean(power, axis=0)
-    top2_power_ratio = float(
-        np.sum(np.sort(mean_power_spectrum)[-2:]) / max(float(np.sum(mean_power_spectrum)), 1e-18)
+    top_bins_power_ratio = float(
+        np.sum(np.sort(mean_power_spectrum)[-TONE_TOP_BINS:])
+        / max(float(np.sum(mean_power_spectrum)), 1e-18)
     )
     frame_db_std = float(np.std(frame_db))
-    if frame_db_std < TONE_DB_STD_MAX and top2_power_ratio > TONE_TOP2_POWER_RATIO_MIN:
+    if frame_db_std < TONE_DB_STD_MAX and top_bins_power_ratio > TONE_TOP_POWER_RATIO_MIN:
         return AudioQualityReport(
             quality="insufficient",
             duration_s=duration_s,

@@ -1,0 +1,21 @@
+case,expected_status,actual_status,audio_quality,gender_pred,language_pred,processing_ms,passed
+silence_0.5s,200,200,insufficient,unknown,unknown,1,True
+silence_2.0s,200,200,insufficient,unknown,unknown,1,True
+silence_5.0s,200,200,insufficient,unknown,unknown,1,True
+short_0.10s,200,200,insufficient,unknown,unknown,1,True
+short_0.25s,200,200,insufficient,unknown,unknown,1,True
+short_0.40s,200,200,insufficient,unknown,unknown,2,True
+white_noise_3s,200,200,insufficient,unknown,unknown,2,True
+pink_noise_3s,200,200,insufficient,unknown,unknown,2,True
+low_freq_rumble_3s,200,200,insufficient,unknown,unknown,2,True
+pure_tone_440hz,200,200,insufficient,unknown,unknown,2,True
+pure_tone_1000hz,200,200,insufficient,unknown,unknown,2,True
+dial_tone_350_440hz,200,200,insufficient,unknown,unknown,3,True
+severe_clip_square,200,200,insufficient,unknown,unknown,1,True
+severe_clip_overdrive,200,200,insufficient,unknown,unknown,1,True
+ultra_low_gain_neg90db,200,200,insufficient,unknown,unknown,1,True
+nan_corrupt_header_text,200,200,insufficient,unknown,unknown,54,True
+empty_payload,200,200,insufficient,unknown,unknown,1,True
+truncated_riff_header,200,200,insufficient,unknown,unknown,40,True
+random_binary_garbage,200,200,insufficient,unknown,unknown,43,True
+oversized_payload_413,413,413,n/a (413 rejected),n/a,n/a,4.98,True

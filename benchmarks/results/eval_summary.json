@@ -1,0 +1,494 @@
+{
+  "dataset": {
+    "name": "google/fleurs",
+    "split": "test",
+    "languages": [
+      "en_us",
+      "hi_in"
+    ],
+    "n_samples": 200,
+    "note": "FLEURS test split has disjoint speakers from dev (used for threshold tuning), though test.tsv itself lacks speaker_id."
+  },
+  "latency_5s_real_speech": {
+    "wav_p50_ms": 236.04,
+    "wav_p95_ms": 353.1,
+    "webm_opus_p50_ms": 269.82,
+    "webm_opus_p95_ms": 339.31
+  },
+  "conditions": [
+    {
+      "condition": "clean",
+      "scope": "all_200",
+      "n": 200,
+      "quality_good_pct": 0.675,
+      "quality_degraded_pct": 0.3,
+      "quality_insufficient_pct": 0.025,
+      "gender_e2e_acc": 0.95,
+      "gender_sel_acc": 0.9794,
+      "gender_sel_macro_f1": 0.9794,
+      "gender_coverage": 0.97,
+      "gender_ece": 0.0764,
+      "gender_recall_known": {
+        "male": 0.9596,
+        "female": 1.0
+      },
+      "lang_e2e_acc": 0.76,
+      "lang_sel_acc": 0.9325,
+      "lang_sel_macro_f1": 0.9632,
+      "lang_coverage": 0.815,
+      "lang_ece": 0.0879,
+      "lang_recall_known": {
+        "en": 0.9659,
+        "hi": 0.8933
+      },
+      "api_p50_ms": 222.5,
+      "api_p95_ms": 261.1,
+      "http_p50_ms": 228.62,
+      "http_p95_ms": 270.67
+    },
+    {
+      "condition": "clean",
+      "scope": "en_us",
+      "n": 100,
+      "quality_good_pct": 0.5,
+      "quality_degraded_pct": 0.5,
+      "quality_insufficient_pct": 0.0,
+      "gender_e2e_acc": 1.0,
+      "gender_sel_acc": 1.0,
+      "gender_sel_macro_f1": 1.0,
+      "gender_coverage": 1.0,
+      "gender_ece": 0.122,
+      "gender_recall_known": {
+        "male": 1.0,
+        "female": 1.0
+      },
+      "lang_e2e_acc": 0.85,
+      "lang_sel_acc": 0.9659,
+      "lang_sel_macro_f1": 0.9827,
+      "lang_coverage": 0.88,
+      "lang_ece": 0.1077,
+      "lang_recall_known": {
+        "en": 0.9659
+      },
+      "api_p50_ms": 219.0,
+      "api_p95_ms": 251.0,
+      "http_p50_ms": 226.24,
+      "http_p95_ms": 258.41
+    },
+    {
+      "condition": "clean",
+      "scope": "hi_in",
+      "n": 100,
+      "quality_good_pct": 0.85,
+      "quality_degraded_pct": 0.1,
+      "quality_insufficient_pct": 0.05,
+      "gender_e2e_acc": 0.9,
+      "gender_sel_acc": 0.9574,
+      "gender_sel_macro_f1": 0.9574,
+      "gender_coverage": 0.94,
+      "gender_ece": 0.0279,
+      "gender_recall_known": {
+        "male": 0.9184,
+        "female": 1.0
+      },
+      "lang_e2e_acc": 0.67,
+      "lang_sel_acc": 0.8933,
+      "lang_sel_macro_f1": 0.9437,
+      "lang_coverage": 0.75,
+      "lang_ece": 0.1108,
+      "lang_recall_known": {
+        "hi": 0.8933
+      },
+      "api_p50_ms": 225.0,
+      "api_p95_ms": 272.7,
+      "http_p50_ms": 231.6,
+      "http_p95_ms": 282.77
+    },
+    {
+      "condition": "pink_noise_10db",
+      "scope": "all_200",
+      "n": 200,
+      "quality_good_pct": 0.05,
+      "quality_degraded_pct": 0.905,
+      "quality_insufficient_pct": 0.045,
+      "gender_e2e_acc": 0.94,
+      "gender_sel_acc": 0.9843,
+      "gender_sel_macro_f1": 0.9843,
+      "gender_coverage": 0.955,
+      "gender_ece": 0.1713,
+      "gender_recall_known": {
+        "male": 0.9688,
+        "female": 1.0
+      },
+      "lang_e2e_acc": 0.585,
+      "lang_sel_acc": 0.936,
+      "lang_sel_macro_f1": 0.9652,
+      "lang_coverage": 0.625,
+      "lang_ece": 0.1288,
+      "lang_recall_known": {
+        "en": 0.9701,
+        "hi": 0.8966
+      },
+      "api_p50_ms": 227.0,
+      "api_p95_ms": 271.05,
+      "http_p50_ms": 233.97,
+      "http_p95_ms": 285.46
+    },
+    {
+      "condition": "pink_noise_5db",
+      "scope": "all_200",
+      "n": 200,
+      "quality_good_pct": 0.0,
+      "quality_degraded_pct": 0.86,
+      "quality_insufficient_pct": 0.14,
+      "gender_e2e_acc": 0.85,
+      "gender_sel_acc": 0.9942,
+      "gender_sel_macro_f1": 0.9941,
+      "gender_coverage": 0.855,
+      "gender_ece": 0.1885,
+      "gender_recall_known": {
+        "male": 0.9888,
+        "female": 1.0
+      },
+      "lang_e2e_acc": 0.445,
+      "lang_sel_acc": 0.89,
+      "lang_sel_macro_f1": 0.9397,
+      "lang_coverage": 0.5,
+      "lang_ece": 0.1022,
+      "lang_recall_known": {
+        "en": 0.9423,
+        "hi": 0.8333
+      },
+      "api_p50_ms": 227.0,
+      "api_p95_ms": 260.3,
+      "http_p50_ms": 234.6,
+      "http_p95_ms": 275.7
+    },
+    {
+      "condition": "telephony_8khz",
+      "scope": "all_200",
+      "n": 200,
+      "quality_good_pct": 0.9,
+      "quality_degraded_pct": 0.1,
+      "quality_insufficient_pct": 0.0,
+      "gender_e2e_acc": 0.98,
+      "gender_sel_acc": 0.98,
+      "gender_sel_macro_f1": 0.98,
+      "gender_coverage": 1.0,
+      "gender_ece": 0.0653,
+      "gender_recall_known": {
+        "male": 0.96,
+        "female": 1.0
+      },
+      "lang_e2e_acc": 0.635,
+      "lang_sel_acc": 0.8581,
+      "lang_sel_macro_f1": 0.9134,
+      "lang_coverage": 0.74,
+      "lang_ece": 0.0966,
+      "lang_recall_known": {
+        "en": 0.9872,
+        "hi": 0.7143
+      },
+      "api_p50_ms": 235.0,
+      "api_p95_ms": 276.3,
+      "http_p50_ms": 242.78,
+      "http_p95_ms": 289.07
+    },
+    {
+      "condition": "opus_16kbps",
+      "scope": "all_200",
+      "n": 200,
+      "quality_good_pct": 0.69,
+      "quality_degraded_pct": 0.295,
+      "quality_insufficient_pct": 0.015,
+      "gender_e2e_acc": 0.96,
+      "gender_sel_acc": 0.9796,
+      "gender_sel_macro_f1": 0.9796,
+      "gender_coverage": 0.98,
+      "gender_ece": 0.0807,
+      "gender_recall_known": {
+        "male": 0.9596,
+        "female": 1.0
+      },
+      "lang_e2e_acc": 0.74,
+      "lang_sel_acc": 0.925,
+      "lang_sel_macro_f1": 0.9601,
+      "lang_coverage": 0.8,
+      "lang_ece": 0.0769,
+      "lang_recall_known": {
+        "en": 0.9634,
+        "hi": 0.8846
+      },
+      "api_p50_ms": 210.0,
+      "api_p95_ms": 264.1,
+      "http_p50_ms": 217.22,
+      "http_p95_ms": 272.47
+    },
+    {
+      "condition": "chunk_2s",
+      "scope": "all_200",
+      "n": 200,
+      "quality_good_pct": 0.56,
+      "quality_degraded_pct": 0.39,
+      "quality_insufficient_pct": 0.05,
+      "gender_e2e_acc": 0.91,
+      "gender_sel_acc": 0.9785,
+      "gender_sel_macro_f1": 0.9785,
+      "gender_coverage": 0.93,
+      "gender_ece": 0.0928,
+      "gender_recall_known": {
+        "male": 0.9583,
+        "female": 1.0
+      },
+      "lang_e2e_acc": 0.59,
+      "lang_sel_acc": 0.8676,
+      "lang_sel_macro_f1": 0.924,
+      "lang_coverage": 0.68,
+      "lang_ece": 0.0604,
+      "lang_recall_known": {
+        "en": 0.9324,
+        "hi": 0.7903
+      },
+      "api_p50_ms": 127.0,
+      "api_p95_ms": 148.1,
+      "http_p50_ms": 136.12,
+      "http_p95_ms": 168.18
+    },
+    {
+      "condition": "chunk_1s",
+      "scope": "all_200",
+      "n": 200,
+      "quality_good_pct": 0.0,
+      "quality_degraded_pct": 0.94,
+      "quality_insufficient_pct": 0.06,
+      "gender_e2e_acc": 0.875,
+      "gender_sel_acc": 0.9831,
+      "gender_sel_macro_f1": 0.9831,
+      "gender_coverage": 0.89,
+      "gender_ece": 0.18,
+      "gender_recall_known": {
+        "male": 0.9659,
+        "female": 1.0
+      },
+      "lang_e2e_acc": 0.085,
+      "lang_sel_acc": 0.7391,
+      "lang_sel_macro_f1": 0.7745,
+      "lang_coverage": 0.115,
+      "lang_ece": 0.0805,
+      "lang_recall_known": {
+        "en": 0.7895,
+        "hi": 0.5
+      },
+      "api_p50_ms": 70.0,
+      "api_p95_ms": 88.15,
+      "http_p50_ms": 79.92,
+      "http_p95_ms": 105.31
+    }
+  ],
+  "negative_edge_cases": {
+    "total": 20,
+    "passed": 20,
+    "cases": [
+      {
+        "case": "silence_0.5s",
+        "expected_status": 200,
+        "actual_status": 200,
+        "audio_quality": "insufficient",
+        "gender_pred": "unknown",
+        "language_pred": "unknown",
+        "processing_ms": 1,
+        "passed": true
+      },
+      {
+        "case": "silence_2.0s",
+        "expected_status": 200,
+        "actual_status": 200,
+        "audio_quality": "insufficient",
+        "gender_pred": "unknown",
+        "language_pred": "unknown",
+        "processing_ms": 1,
+        "passed": true
+      },
+      {
+        "case": "silence_5.0s",
+        "expected_status": 200,
+        "actual_status": 200,
+        "audio_quality": "insufficient",
+        "gender_pred": "unknown",
+        "language_pred": "unknown",
+        "processing_ms": 1,
+        "passed": true
+      },
+      {
+        "case": "short_0.10s",
+        "expected_status": 200,
+        "actual_status": 200,
+        "audio_quality": "insufficient",
+        "gender_pred": "unknown",
+        "language_pred": "unknown",
+        "processing_ms": 1,
+        "passed": true
+      },
+      {
+        "case": "short_0.25s",
+        "expected_status": 200,
+        "actual_status": 200,
+        "audio_quality": "insufficient",
+        "gender_pred": "unknown",
+        "language_pred": "unknown",
+        "processing_ms": 1,
+        "passed": true
+      },
+      {
+        "case": "short_0.40s",
+        "expected_status": 200,
+        "actual_status": 200,
+        "audio_quality": "insufficient",
+        "gender_pred": "unknown",
+        "language_pred": "unknown",
+        "processing_ms": 2,
+        "passed": true
+      },
+      {
+        "case": "white_noise_3s",
+        "expected_status": 200,
+        "actual_status": 200,
+        "audio_quality": "insufficient",
+        "gender_pred": "unknown",
+        "language_pred": "unknown",
+        "processing_ms": 2,
+        "passed": true
+      },
+      {
+        "case": "pink_noise_3s",
+        "expected_status": 200,
+        "actual_status": 200,
+        "audio_quality": "insufficient",
+        "gender_pred": "unknown",
+        "language_pred": "unknown",
+        "processing_ms": 2,
+        "passed": true
+      },
+      {
+        "case": "low_freq_rumble_3s",
+        "expected_status": 200,
+        "actual_status": 200,
+        "audio_quality": "insufficient",
+        "gender_pred": "unknown",
+        "language_pred": "unknown",
+        "processing_ms": 2,
+        "passed": true
+      },
+      {
+        "case": "pure_tone_440hz",
+        "expected_status": 200,
+        "actual_status": 200,
+        "audio_quality": "insufficient",
+        "gender_pred": "unknown",
+        "language_pred": "unknown",
+        "processing_ms": 2,
+        "passed": true
+      },
+      {
+        "case": "pure_tone_1000hz",
+        "expected_status": 200,
+        "actual_status": 200,
+        "audio_quality": "insufficient",
+        "gender_pred": "unknown",
+        "language_pred": "unknown",
+        "processing_ms": 2,
+        "passed": true
+      },
+      {
+        "case": "dial_tone_350_440hz",
+        "expected_status": 200,
+        "actual_status": 200,
+        "audio_quality": "insufficient",
+        "gender_pred": "unknown",
+        "language_pred": "unknown",
+        "processing_ms": 3,
+        "passed": true
+      },
+      {
+        "case": "severe_clip_square",
+        "expected_status": 200,
+        "actual_status": 200,
+        "audio_quality": "insufficient",
+        "gender_pred": "unknown",
+        "language_pred": "unknown",
+        "processing_ms": 1,
+        "passed": true
+      },
+      {
+        "case": "severe_clip_overdrive",
+        "expected_status": 200,
+        "actual_status": 200,
+        "audio_quality": "insufficient",
+        "gender_pred": "unknown",
+        "language_pred": "unknown",
+        "processing_ms": 1,
+        "passed": true
+      },
+      {
+        "case": "ultra_low_gain_neg90db",
+        "expected_status": 200,
+        "actual_status": 200,
+        "audio_quality": "insufficient",
+        "gender_pred": "unknown",
+        "language_pred": "unknown",
+        "processing_ms": 1,
+        "passed": true
+      },
+      {
+        "case": "nan_corrupt_header_text",
+        "expected_status": 200,
+        "actual_status": 200,
+        "audio_quality": "insufficient",
+        "gender_pred": "unknown",
+        "language_pred": "unknown",
+        "processing_ms": 54,
+        "passed": true
+      },
+      {
+        "case": "empty_payload",
+        "expected_status": 200,
+        "actual_status": 200,
+        "audio_quality": "insufficient",
+        "gender_pred": "unknown",
+        "language_pred": "unknown",
+        "processing_ms": 1,
+        "passed": true
+      },
+      {
+        "case": "truncated_riff_header",
+        "expected_status": 200,
+        "actual_status": 200,
+        "audio_quality": "insufficient",
+        "gender_pred": "unknown",
+        "language_pred": "unknown",
+        "processing_ms": 40,
+        "passed": true
+      },
+      {
+        "case": "random_binary_garbage",
+        "expected_status": 200,
+        "actual_status": 200,
+        "audio_quality": "insufficient",
+        "gender_pred": "unknown",
+        "language_pred": "unknown",
+        "processing_ms": 43,
+        "passed": true
+      },
+      {
+        "case": "oversized_payload_413",
+        "expected_status": 413,
+        "actual_status": 413,
+        "audio_quality": "n/a (413 rejected)",
+        "gender_pred": "n/a",
+        "language_pred": "n/a",
+        "processing_ms": 4.98,
+        "passed": true
+      }
+    ]
+  }
+}

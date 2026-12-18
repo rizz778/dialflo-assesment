@@ -161,10 +161,14 @@ def test_assess_quality_flags_insufficient_conditions():
     white_noise = rng.normal(0.0, 0.1, size=TARGET_SR * 3).astype(np.float32)
     assert assess_quality(white_noise, TARGET_SR) == "insufficient"
 
-    # Stationary 440 Hz pure tone
+    # Stationary pure tones and dual-tone dial tone
     t = np.linspace(0.0, 3.0, TARGET_SR * 3, endpoint=False, dtype=np.float32)
     tone = 0.2 * np.sin(2.0 * np.pi * 440.0 * t)
     assert assess_quality(tone, TARGET_SR) == "insufficient"
+    tone_1k = 0.25 * np.sin(2.0 * np.pi * 1000.0 * t)
+    assert assess_quality(tone_1k, TARGET_SR) == "insufficient"
+    dial_tone = 0.15 * np.sin(2.0 * np.pi * 350.0 * t) + 0.15 * np.sin(2.0 * np.pi * 440.0 * t)
+    assert assess_quality(dial_tone, TARGET_SR) == "insufficient"
 
     # Severe clipping (> 15% clipped)
     severe_clip = np.clip(_make_speech_like_wave(duration_s=3.0, amplitude=5.0), -1.0, 1.0)

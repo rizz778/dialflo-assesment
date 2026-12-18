@@ -9,4 +9,5 @@ imageio-ffmpeg==0.6.0
 onnxruntime==1.21.0
 onnx==1.17.0
 huggingface-hub==0.29.3
+httpx==0.28.1
 pytest==8.3.4
