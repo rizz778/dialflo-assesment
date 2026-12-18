@@ -105,13 +105,32 @@ Malformed frames return `{"type": "error", ...}` without terminating the session
 
 ---
 
-## 4. Model Choices, Licenses & Calibration
+## 4. Pre-Implementation Model Research, Choices & Licenses
 
+Before building the service, candidate public models were researched and screened for each attribute against the assessment's `< 500 ms` CPU latency budget, permissive commercial licensing, ONNX/runtime footprint, and calibration/label alignment (`app/scripts/benchmark_gender_models.py`, `app/scripts/benchmark_language_lid.py`):
+
+### Selected Production Models
 | Attribute | Model | Format & Size | License | Why Chosen / Status |
 |---|---|---|---|---|
-| **Gender** *(Primary)* | `Alice-Sabrina-Ivy/voice-gender-classifier-onnx-q8-v2` | ECAPA-TDNN (`C=1024`), INT8 ONNX (`15.31 MB`) | **MIT** | High accuracy (`97.9%` selective on FLEURS `test`), noise/codec resilience, ~`110 ms` CPU inference on 5s audio, zero PyTorch runtime needed. `do_normalize=false` (log-mel + CMN inside graph). |
-| **Language** *(Secondary)* | `christopherthompson81/voxlingua107-lid-onnx` | ECAPA-TDNN (`107` classes), dynamically quantized to INT8 excluding the 2 DFT Conv1D nodes (`21.97 MB` vs `82.64 MB` FP32) | **Apache-2.0** | Maps all `107` logits dynamically from `lang_map.json` to ISO codes (`20 -> en`, `35 -> hi`, etc.; UI displays readable names like `en (English)` and `hi (Hindi)`). Run on a `3.0 s` active speech sub-window (`LANGUAGE_MAX_SECONDS=3.0`) so combined latency stays `< 500 ms` (`93.3%` selective accuracy on FLEURS `test`). Toggleable via `DIALFLO_ENABLE_LANGUAGE=false`. |
-| **Age Bracket** *(Evaluated, Left `unknown`)* | *(None shipped)* | — | — | Inspected `audeering/wav2vec2-large-robust-*` (`CC-BY-NC-SA-4.0`, non-commercial), `Cis-Labs/wav2vec2-large-robust-24-age-gender` (`1.27 GB`, `6.95 yr` MAE, `43.8%` decade acc), `empiriolabsai/speaker-age` (`2.32 GB`, misaligned decade labels), `versae/wav2vec2-base-finetuned-coscan-age_group` (`378 MB`, domain/bracket mismatch), and `griko/age_reg_ann_ecapa_timit` (TIMIT-only + `torch`/`tensorflow`). None fit our commercial license, `18-30/31-45/46-60/60+` calibration, or remaining `~225 ms` p95 CPU budget. |
+| **Gender** *(Primary)* | `Alice-Sabrina-Ivy/voice-gender-classifier-onnx-q8-v2` | ECAPA-TDNN (`C=1024`), INT8 ONNX (`15.31 MB`) | **MIT** | Clear 2-class problem with strong public baselines; achieved `96.0%` clean (`97.9%` selective on FLEURS `test`), noise/codec resilience, ~`110 ms` CPU inference on 5s audio, and zero PyTorch dependency (`do_normalize=false`, log-mel + CMN inside graph). |
+| **Language** *(Secondary)* | `christopherthompson81/voxlingua107-lid-onnx` | ECAPA-TDNN (`107` classes), dynamically quantized to INT8 excluding the 2 DFT Conv1D nodes (`21.97 MB` vs `82.64 MB` FP32) | **Apache-2.0** | Lightweight ECAPA architecture compatible with ONNX Runtime; maps all `107` logits dynamically from `lang_map.json` to ISO codes (`20 -> en`, `35 -> hi`, etc.; UI shows readable names like `en (English)` and `hi (Hindi)`). Run on a `3.0 s` active sub-window (`LANGUAGE_MAX_SECONDS=3.0`) so combined gender + language stays `< 500 ms` (`93.3%` selective accuracy on FLEURS `test`). Toggleable via `DIALFLO_ENABLE_LANGUAGE=false`. |
+| **Age Bracket** *(Evaluated, Left `unknown`)* | *(None shipped)* | — | — | None of the researched models satisfied commercial licensing, `18-30/31-45/46-60/60+` bracket calibration, and the remaining `~225 ms` p95 CPU budget (details below). |
+
+### Candidate Models Researched Beforehand
+- **Gender candidates:**
+  - `Alice-Sabrina-Ivy/voice-gender-classifier-onnx-q8-v2` (`15.31 MB` INT8 ECAPA-TDNN, MIT) — **Selected** (`92.5–114.6 ms` 5s CPU baseline, `96.0%` on FLEURS `dev`).
+  - `prithivMLmods/Common-Voice-Gender-Detection-ONNX` (`95.4 MB` INT8 Wav2Vec2-base, Apache-2.0) — Larger ~6x footprint and Common Voice English bias.
+  - `AhmedReda25300/SpeechX` (`41.3 MB` FP16 Whisper-base, Apache-2.0) — No pre-quantized INT8 checkpoint on HF; `WhisperFeatureExtractor` pads every input to 30s (`3000` frames), making CPU latency unsuitable.
+  - `Cis-Labs/wav2vec2-large-robust-24-age-gender` (`1.27 GB` FP32, Apache-2.0) — Exceeds 500 ms CPU budget and requires PyTorch + Transformers.
+- **Language candidates (FP32 vs. INT8 benchmarked on 200 FLEURS `dev` clips):**
+  - `christopherthompson81/voxlingua107-lid-onnx` **FP32** (`82.64 MB`, Apache-2.0): `92.5%` accuracy on `5.0 s`, but `178.5 ms p50 / 202.2 ms p95` pushed combined WebM/Opus `p95` near `500 ms`.
+  - `christopherthompson81/voxlingua107-lid-onnx` **Dynamic INT8 (`int8_dynamic_ecapa`)** (`21.97 MB`, Apache-2.0) — **Selected**: `3.76x` smaller, `88.5%` raw / `95.1%` selective@0.65 on `3.0 s` (`75.9 ms p50 / 95.6 ms p95` standalone), fitting comfortably alongside gender inside the `500 ms` budget.
+- **Age candidates (all rejected rather than returning unreliable guesses):**
+  - `audeering/wav2vec2-large-robust-24-ft-age-gender` / `-6-ft-age-gender` & `AlphaAvatar/persona-speaker-attribute-onnx` (`~363 MB–1.2 GB`): **`CC-BY-NC-SA-4.0` non-commercial license** and uncalibrated continuous `[0,1]` regression.
+  - `Cis-Labs/wav2vec2-large-robust-24-age-gender` (`1.27 GB` FP32, Apache-2.0): `6.95 yrs` MAE / `43.8%` decade accuracy; exceeds entire 500 ms CPU budget.
+  - `empiriolabsai/speaker-age` (`2.32 GB` FP32 `wav2vec2-bert`, Apache-2.0): Oversized for CPU/memory budget and Common Voice decade classes (`30s`, `40s`) straddle `18-30 / 31-45 / 46-60`.
+  - `versae/wav2vec2-base-finetuned-coscan-age_group` (`378 MB` FP32, Apache-2.0): Domain/bracket mismatch (`[0,20), [20,40), [40,60), [60,80)`).
+  - `griko/age_reg_ann_ecapa_timit` (Apache-2.0): TIMIT-only read speech + heavy `torch` / `speechbrain` / `tensorflow` stack with no calibrated bracket probabilities.
 
 ---
 
