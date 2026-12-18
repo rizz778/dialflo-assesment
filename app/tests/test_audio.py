@@ -9,8 +9,8 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from app.audio import analyze_audio_quality, assess_quality
 from app.helpers.decoder import TARGET_SR, AudioDecodeError, find_ffmpeg, load_audio
+from app.service.audio import analyze_audio_quality, assess_quality
 
 
 def _make_speech_like_wave(

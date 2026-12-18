@@ -28,8 +28,8 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from app.audio import assess_quality  # noqa: E402
 from app.helpers.decoder import TARGET_SR, find_ffmpeg, load_audio  # noqa: E402
+from app.service.audio import assess_quality  # noqa: E402
 
 MODEL_REPO = "Alice-Sabrina-Ivy/voice-gender-classifier-onnx-q8-v2"
 MODEL_FILENAME = "onnx/model_quantized.onnx"

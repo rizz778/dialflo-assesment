@@ -1,7 +1,7 @@
 """Audio quality assessment for decoded mono waveforms.
 
-Decoding lives in `app.helpers.decoder` and is re-exported here so callers
-like `app.main` can import both `load_audio` and `assess_quality` cleanly.
+Decoding lives in `app.helpers.decoder` and is re-exported here so service
+callers can import both `load_audio` and `assess_quality` cleanly.
 """
 from __future__ import annotations
 

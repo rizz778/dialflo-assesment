@@ -1,9 +1,4 @@
-"""The /analyze response contract.
-
-You only need to implement ONE attribute (gender, age_bracket, or language).
-Leave the others at their default "unknown". `audio_quality` should reflect whether
-the clip was clean enough to trust the prediction.
-"""
+"""Pydantic request/response schemas for the Caller Attribute Inference API."""
 from __future__ import annotations
 
 from pydantic import BaseModel, Field

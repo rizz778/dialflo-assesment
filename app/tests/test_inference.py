@@ -12,7 +12,7 @@ from app.helpers.signal import (
     calibrated_softmax,
     select_active_window,
 )
-from app.inference import Predictor
+from app.service.inference import Predictor
 from app.tests.test_audio import _make_speech_like_wave
 
 

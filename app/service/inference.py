@@ -26,12 +26,12 @@ from app.core.config import (
     TARGET_SR,
     UNKNOWN_THRESHOLD,
 )
+from app.core.schemas import Attribute
 from app.helpers.signal import (
     apply_quality_calibration,
     calibrated_softmax,
     select_active_window,
 )
-from app.models import Attribute
 
 MODEL_REPO = GENDER_MODEL_REPO
 MODEL_FILENAME = GENDER_MODEL_FILENAME

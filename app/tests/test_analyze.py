@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-import app.main as main_module
+import app.apis.analyze as analyze_module
 from app.helpers.decoder import TARGET_SR
 from app.main import app
 from app.tests.test_audio import (
@@ -160,7 +160,7 @@ def test_analyze_corrupt_and_empty_inputs_fail_gracefully():
 
 
 def test_analyze_oversized_upload_returns_413(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setattr(main_module, "MAX_UPLOAD_BYTES", 1024)
+    monkeypatch.setattr(analyze_module, "MAX_UPLOAD_BYTES", 1024)
     payload = b"0" * 2048
     res = client.post("/analyze", files={"audio": ("too_big.wav", payload, "audio/wav")})
     assert res.status_code == 413
