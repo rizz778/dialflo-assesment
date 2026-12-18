@@ -14,7 +14,18 @@ import numpy as np
 import onnxruntime as ort
 from huggingface_hub import hf_hub_download
 
-from app.helpers.decoder import TARGET_SR
+from app.core.config import (
+    GENDER_ID2LABEL,
+    GENDER_MODEL_FILENAME,
+    GENDER_MODEL_PATH_ENV,
+    GENDER_MODEL_REPO,
+    MAX_INFER_SECONDS,
+    MIN_ACTIVE_SPEECH_SECONDS,
+    ONNX_MAX_INTRA_THREADS,
+    SOFTMAX_TEMPERATURE,
+    TARGET_SR,
+    UNKNOWN_THRESHOLD,
+)
 from app.helpers.signal import (
     apply_quality_calibration,
     calibrated_softmax,
@@ -22,21 +33,14 @@ from app.helpers.signal import (
 )
 from app.models import Attribute
 
-MODEL_REPO = "Alice-Sabrina-Ivy/voice-gender-classifier-onnx-q8-v2"
-MODEL_FILENAME = "onnx/model_quantized.onnx"
-ID2LABEL = {0: "male", 1: "female"}
-
-# Calibrated defaults informed by Google FLEURS en_us + hi_in validation:
-# - 6s active speech window bounds CPU p95 inference latency under ~200 ms.
-# - Temperature 1.4 softens overconfident binary logits without hurting ranking.
-MAX_INFER_SECONDS = 6.0
-SOFTMAX_TEMPERATURE = 1.4
-UNKNOWN_THRESHOLD = 0.65
+MODEL_REPO = GENDER_MODEL_REPO
+MODEL_FILENAME = GENDER_MODEL_FILENAME
+ID2LABEL = GENDER_ID2LABEL
 
 
 def resolve_model_path(model_path: str | Path | None = None) -> Path:
     """Resolve local ONNX weights or download public weights once to the HF cache."""
-    env_override = os.getenv("DIALFLO_GENDER_MODEL_PATH")
+    env_override = os.getenv(GENDER_MODEL_PATH_ENV)
     candidate = model_path or env_override
     if candidate:
         resolved = Path(candidate)
@@ -63,8 +67,8 @@ class Predictor:
         resolved_path = resolve_model_path(model_path)
         sess_opts = ort.SessionOptions()
         sess_opts.inter_op_num_threads = 1
-        cpu_count = os.cpu_count() or 4
-        sess_opts.intra_op_num_threads = min(4, max(1, cpu_count))
+        cpu_count = os.cpu_count() or ONNX_MAX_INTRA_THREADS
+        sess_opts.intra_op_num_threads = min(ONNX_MAX_INTRA_THREADS, max(1, cpu_count))
 
         self.session = ort.InferenceSession(
             str(resolved_path),
@@ -89,7 +93,7 @@ class Predictor:
             return Attribute(prediction="unknown", confidence=0.0)
 
         window = select_active_window(wave, sr, max_seconds=self.max_infer_seconds)
-        if window.size < int(0.45 * sr):
+        if window.size < int(MIN_ACTIVE_SPEECH_SECONDS * sr):
             return Attribute(prediction="unknown", confidence=0.0)
 
         logits = self.session.run(None, {self.input_name: window[None, :]})[0][0]

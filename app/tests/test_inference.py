@@ -13,7 +13,7 @@ from app.helpers.signal import (
     select_active_window,
 )
 from app.inference import Predictor
-from tests.test_audio import _make_speech_like_wave
+from app.tests.test_audio import _make_speech_like_wave
 
 
 @pytest.fixture(scope="module")

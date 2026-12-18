@@ -24,7 +24,7 @@ from huggingface_hub import hf_hub_download
 from scipy.signal import butter, resample_poly, sosfiltfilt
 from sklearn.metrics import accuracy_score, f1_score, recall_score
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
@@ -35,7 +35,7 @@ MODEL_REPO = "Alice-Sabrina-Ivy/voice-gender-classifier-onnx-q8-v2"
 MODEL_FILENAME = "onnx/model_quantized.onnx"
 ID2LABEL = {0: "male", 1: "female"}
 
-RESULTS_DIR = ROOT / "results"
+RESULTS_DIR = Path(__file__).resolve().parents[1] / "results"
 SEED = 42
 SAMPLES_PER_LANG = 100  # 50 MALE + 50 FEMALE -> 200 total across en_us and hi_in
 CALIBRATION_FRACTION = 0.30

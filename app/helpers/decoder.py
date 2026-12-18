@@ -14,8 +14,12 @@ import numpy as np
 import soundfile as sf
 from scipy.signal import resample, resample_poly
 
-TARGET_SR = 16000
-MAX_AUDIO_SECONDS = 30.0
+from app.core.config import (
+    FFMPEG_TIMEOUT_SECONDS,
+    MAX_AUDIO_SECONDS,
+    MIN_AUDIO_PAYLOAD_BYTES,
+    TARGET_SR,
+)
 
 
 class AudioDecodeError(ValueError):
@@ -104,7 +108,7 @@ def _decode_with_ffmpeg(
             cmd,
             input=raw,
             capture_output=True,
-            timeout=10,
+            timeout=FFMPEG_TIMEOUT_SECONDS,
             check=False,
         )
     except subprocess.TimeoutExpired as exc:
@@ -135,7 +139,7 @@ def load_audio(
     Supports WAV/FLAC/OGG via libsndfile and compressed formats (MP3, WebM/Opus,
     M4A/AAC) via an in-memory ffmpeg pipe. Never writes audio bytes to disk.
     """
-    if not raw or len(raw) < 16:
+    if not raw or len(raw) < MIN_AUDIO_PAYLOAD_BYTES:
         raise AudioDecodeError("Empty or truncated audio payload")
     if target_sr <= 0:
         raise ValueError("target_sr must be positive")

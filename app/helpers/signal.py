@@ -3,12 +3,21 @@ from __future__ import annotations
 
 import numpy as np
 
+from app.core.config import (
+    DEGRADED_CONFIDENCE_CAP,
+    DEGRADED_CONFIDENCE_SCALE,
+    MAX_INFER_SECONDS,
+    SOFTMAX_TEMPERATURE,
+    UNKNOWN_THRESHOLD,
+    WINDOW_HOP_SECONDS,
+)
+
 
 def select_active_window(
     wave: np.ndarray,
     sr: int,
-    max_seconds: float = 6.0,
-    hop_seconds: float = 0.25,
+    max_seconds: float = MAX_INFER_SECONDS,
+    hop_seconds: float = WINDOW_HOP_SECONDS,
 ) -> np.ndarray:
     """Return `wave` if <= `max_seconds`, else the highest-energy contiguous window."""
     wave = np.asarray(wave, dtype=np.float32)
@@ -35,7 +44,7 @@ def select_active_window(
     return np.ascontiguousarray(wave[best_start : best_start + max_samples], dtype=np.float32)
 
 
-def calibrated_softmax(logits: np.ndarray, temperature: float = 1.4) -> np.ndarray:
+def calibrated_softmax(logits: np.ndarray, temperature: float = SOFTMAX_TEMPERATURE) -> np.ndarray:
     """Compute temperature-scaled softmax probabilities."""
     if temperature <= 0:
         raise ValueError("temperature must be positive")
@@ -49,7 +58,7 @@ def apply_quality_calibration(
     raw_label: str,
     raw_confidence: float,
     quality: str,
-    unknown_threshold: float = 0.65,
+    unknown_threshold: float = UNKNOWN_THRESHOLD,
 ) -> tuple[str, float]:
     """Adjust confidence for audio quality and abstain to 'unknown' when uncertain."""
     if quality == "insufficient":
@@ -57,7 +66,7 @@ def apply_quality_calibration(
 
     conf = float(np.clip(raw_confidence, 0.0, 1.0))
     if quality == "degraded":
-        conf = min(0.88, conf * 0.85)
+        conf = min(DEGRADED_CONFIDENCE_CAP, conf * DEGRADED_CONFIDENCE_SCALE)
 
     conf = round(conf, 4)
     if conf < unknown_threshold:
