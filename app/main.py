@@ -9,7 +9,7 @@ import logging
 
 from fastapi import FastAPI
 
-from app.apis import analyze_router, health_router
+from app.apis import analyze_router, health_router, ui_router
 from app.core.config import APP_TITLE, LOG_LEVEL
 from app.service.inference import Predictor
 
@@ -23,5 +23,6 @@ predictor = Predictor()
 
 app = FastAPI(title=APP_TITLE)
 app.state.predictor = predictor
+app.include_router(ui_router)
 app.include_router(health_router)
 app.include_router(analyze_router)

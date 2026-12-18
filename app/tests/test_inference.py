@@ -25,8 +25,8 @@ def test_select_active_window_picks_highest_energy_segment():
     # 12s wave where speech is concentrated between 7s and 11s
     wave = np.zeros(TARGET_SR * 12, dtype=np.float32)
     wave[TARGET_SR * 7 : TARGET_SR * 11] = 0.25
-    window = select_active_window(wave, TARGET_SR, max_seconds=6.0)
-    assert len(window) == TARGET_SR * 6
+    window = select_active_window(wave, TARGET_SR, max_seconds=5.0)
+    assert len(window) == TARGET_SR * 5
     assert float(np.sqrt(np.mean(window**2))) > 0.15
 
 

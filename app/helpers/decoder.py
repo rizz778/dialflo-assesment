@@ -9,6 +9,7 @@ import io
 import math
 import shutil
 import subprocess
+from functools import lru_cache
 
 import numpy as np
 import soundfile as sf
@@ -26,8 +27,9 @@ class AudioDecodeError(ValueError):
     """Raised when uploaded bytes cannot be decoded into a valid audio waveform."""
 
 
+@lru_cache(maxsize=1)
 def find_ffmpeg() -> str | None:
-    """Locate system ffmpeg (Docker/Linux/macOS/Windows) or imageio-ffmpeg fallback."""
+    """Locate system ffmpeg (cached) or fall back to imageio-ffmpeg."""
     system_ffmpeg = shutil.which("ffmpeg")
     if system_ffmpeg:
         return system_ffmpeg
@@ -65,9 +67,20 @@ def _decode_with_soundfile(
         data = snd.read(frames=frames_to_read, dtype="float32", always_2d=True)
     if data.size == 0:
         raise AudioDecodeError("Decoded audio contains zero samples")
-    mono = data.mean(axis=1, dtype=np.float32)
+    mono = data[:, 0] if data.shape[1] == 1 else data.mean(axis=1, dtype=np.float32)
     wave = resample_audio(mono, sr, target_sr)
     return np.ascontiguousarray(wave, dtype=np.float32), target_sr
+
+
+def _detect_ffmpeg_input_format(raw: bytes) -> str | None:
+    """Identify common compressed container headers to avoid slow probing."""
+    if raw.startswith(b"\x1a\x45\xdf\xa3"):
+        return "webm"
+    if raw.startswith(b"OggS"):
+        return "ogg"
+    if raw.startswith(b"ID3") or (len(raw) >= 2 and raw[0] == 0xFF and (raw[1] & 0xE0) == 0xE0):
+        return "mp3"
+    return None
 
 
 def _decode_with_ffmpeg(
@@ -83,10 +96,13 @@ def _decode_with_ffmpeg(
         "-hide_banner",
         "-loglevel",
         "error",
-        "-i",
-        "pipe:0",
-        "-vn",
+        "-threads",
+        "1",
     ]
+    fmt = _detect_ffmpeg_input_format(raw)
+    if fmt:
+        cmd.extend(["-f", fmt])
+    cmd.extend(["-i", "pipe:0", "-vn"])
     if max_seconds is not None:
         cmd.extend(["-t", f"{max_seconds:.3f}"])
     cmd.extend(

@@ -53,6 +53,14 @@ def test_healthz():
     assert res.json() == {"ok": True}
 
 
+def test_ui_index_served():
+    res = client.get("/")
+    assert res.status_code == 200
+    assert "text/html" in res.headers["content-type"]
+    assert 'fetch("/analyze"' in res.text
+    assert 'id="audioFile"' in res.text
+
+
 def test_analyze_valid_wav_and_5s_latency():
     wave = _make_speech_like_wave(duration_s=5.0, f0=125.0)
     wav_bytes = _encode_wav_bytes(wave, sr=TARGET_SR)

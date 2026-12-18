@@ -2,6 +2,10 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+FRONTEND_INDEX_PATH = BASE_DIR / "frontend" / "index.html"
 
 # --- Audio Decoding ---
 TARGET_SR = 16000
@@ -46,16 +50,16 @@ GENDER_MODEL_FILENAME = "onnx/model_quantized.onnx"
 GENDER_MODEL_PATH_ENV = "DIALFLO_GENDER_MODEL_PATH"
 GENDER_ID2LABEL = {0: "male", 1: "female"}
 
-MAX_INFER_SECONDS = 6.0
+MAX_INFER_SECONDS = 5.0
 WINDOW_HOP_SECONDS = 0.25
 SOFTMAX_TEMPERATURE = 1.4
 UNKNOWN_THRESHOLD = 0.65
 DEGRADED_CONFIDENCE_SCALE = 0.85
 DEGRADED_CONFIDENCE_CAP = 0.88
-ONNX_MAX_INTRA_THREADS = 4
+ONNX_MAX_INTRA_THREADS = 2
 
 # --- FastAPI Service ---
 APP_TITLE = "Caller Attribute Inference"
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
 MAX_UPLOAD_BYTES = int(os.getenv("DIALFLO_MAX_UPLOAD_BYTES", str(15 * 1024 * 1024)))
-UPLOAD_READ_CHUNK_BYTES = 64 * 1024
+UPLOAD_READ_CHUNK_BYTES = 256 * 1024

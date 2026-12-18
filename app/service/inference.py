@@ -47,7 +47,16 @@ def resolve_model_path(model_path: str | Path | None = None) -> Path:
         if not resolved.is_file():
             raise FileNotFoundError(f"ONNX gender model not found at {resolved}")
         return resolved
-    return Path(hf_hub_download(repo_id=MODEL_REPO, filename=MODEL_FILENAME))
+    try:
+        return Path(
+            hf_hub_download(
+                repo_id=MODEL_REPO,
+                filename=MODEL_FILENAME,
+                local_files_only=True,
+            )
+        )
+    except Exception:
+        return Path(hf_hub_download(repo_id=MODEL_REPO, filename=MODEL_FILENAME))
 
 
 class Predictor:
@@ -69,6 +78,8 @@ class Predictor:
         sess_opts.inter_op_num_threads = 1
         cpu_count = os.cpu_count() or ONNX_MAX_INTRA_THREADS
         sess_opts.intra_op_num_threads = min(ONNX_MAX_INTRA_THREADS, max(1, cpu_count))
+        sess_opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+        sess_opts.add_session_config_entry("session.intra_op.allow_spinning", "1")
 
         self.session = ort.InferenceSession(
             str(resolved_path),

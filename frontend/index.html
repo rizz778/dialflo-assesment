@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caller Attribute Inference</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --good: #22c55e;
+      --degraded: #f59e0b;
+      --insufficient: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+    }
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    h1 {
+      margin: 0 0 0.35rem;
+      font-size: 1.35rem;
+    }
+    .subtitle {
+      margin: 0 0 1.25rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    input[type="file"] {
+      flex: 1 1 220px;
+      color: var(--text);
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem;
+      font-size: 0.9rem;
+    }
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 0.6rem 1rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--accent);
+      color: #082f49;
+    }
+    button:hover:not(:disabled) { background: #7dd3fc; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.secondary:hover:not(:disabled) { border-color: var(--accent); }
+    button.recording {
+      background: var(--insufficient);
+      color: #fff;
+    }
+    .file-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+      min-height: 1.1rem;
+    }
+    audio {
+      width: 100%;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    .status {
+      padding: 0.75rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    .status.loading {
+      display: block;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #bae6fd;
+    }
+    .status.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+    .results {
+      display: none;
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+    .metric {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+    }
+    .metric-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+    .metric-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .badge.good { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .badge.degraded { background: rgba(245, 158, 11, 0.18); color: #fde68a; }
+    .badge.insufficient { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .bar-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border);
+      margin-top: 0.4rem;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 180ms ease-out;
+    }
+    .raw-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Caller Attribute Inference</h1>
+    <p class="subtitle">Upload or record speech audio to infer caller gender in memory (zero audio storage).</p>
+
+    <div class="controls">
+      <input id="audioFile" type="file" accept="audio/*,.wav,.mp3,.webm,.ogg,.m4a" />
+      <button id="recordBtn" type="button" class="secondary">Record Mic</button>
+      <button id="analyzeBtn" type="button" disabled>Analyze</button>
+    </div>
+
+    <div id="fileMeta" class="file-meta">Select an audio file or record from your microphone.</div>
+    <audio id="player" controls></audio>
+
+    <div id="statusBox" class="status" role="status" aria-live="polite"></div>
+
+    <section id="resultsBox" class="results" aria-label="Prediction Results">
+      <div class="grid">
+        <div class="metric">
+          <div class="metric-label">Gender Prediction</div>
+          <div id="predValue" class="metric-value">—</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Confidence</div>
+          <div id="confValue" class="metric-value">—</div>
+          <div class="bar-track"><div id="confBar" class="bar-fill"></div></div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Audio Quality</div>
+          <div id="qualityValue" class="metric-value">—</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Processing Time</div>
+          <div id="latencyValue" class="metric-value">—</div>
+        </div>
+      </div>
+      <div id="metaLine" class="raw-meta"></div>
+    </section>
+  </main>
+
+  <script>
+    const fileInput = document.getElementById("audioFile");
+    const recordBtn = document.getElementById("recordBtn");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const fileMeta = document.getElementById("fileMeta");
+    const player = document.getElementById("player");
+    const statusBox = document.getElementById("statusBox");
+    const resultsBox = document.getElementById("resultsBox");
+
+    const predValue = document.getElementById("predValue");
+    const confValue = document.getElementById("confValue");
+    const confBar = document.getElementById("confBar");
+    const qualityValue = document.getElementById("qualityValue");
+    const latencyValue = document.getElementById("latencyValue");
+    const metaLine = document.getElementById("metaLine");
+
+    let selectedBlob = null;
+    let selectedName = "upload.wav";
+    let objectUrl = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+
+    function setStatus(kind, message) {
+      statusBox.className = kind ? `status ${kind}` : "status";
+      statusBox.textContent = message || "";
+    }
+
+    function setPreview(blob, filename) {
+      selectedBlob = blob;
+      selectedName = filename;
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+      objectUrl = URL.createObjectURL(blob);
+      player.src = objectUrl;
+      player.style.display = "block";
+      analyzeBtn.disabled = false;
+      const kb = (blob.size / 1024).toFixed(1);
+      fileMeta.textContent = `Ready: ${filename} (${kb} KB)`;
+      setStatus("", "");
+    }
+
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      setPreview(file, file.name);
+    });
+
+    recordBtn.addEventListener("click", async () => {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setStatus("error", "Microphone recording is not supported in this browser.");
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+        const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+          ? "audio/webm;codecs=opus"
+          : "";
+        mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+        };
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach((t) => t.stop());
+          const outType = mediaRecorder.mimeType || "audio/webm";
+          const ext = outType.includes("mp4") ? "m4a" : "webm";
+          const blob = new Blob(recordedChunks, { type: outType });
+          setPreview(blob, `recording.${ext}`);
+          recordBtn.textContent = "Record Mic";
+          recordBtn.classList.remove("recording");
+        };
+
+        mediaRecorder.start();
+        recordBtn.textContent = "Stop Recording";
+        recordBtn.classList.add("recording");
+        setStatus("loading", "Recording from microphone... Click 'Stop Recording' when finished.");
+      } catch (err) {
+        setStatus("error", `Microphone access failed: ${err.message || err}`);
+      }
+    });
+
+    analyzeBtn.addEventListener("click", async () => {
+      if (!selectedBlob) {
+        setStatus("error", "Please select or record an audio file first.");
+        return;
+      }
+
+      analyzeBtn.disabled = true;
+      recordBtn.disabled = true;
+      resultsBox.style.display = "none";
+      setStatus("loading", "Analyzing audio...");
+
+      try {
+        const form = new FormData();
+        form.append("audio", selectedBlob, selectedName);
+
+        const res = await fetch("/analyze", { method: "POST", body: form });
+        const payload = await res.json().catch(() => null);
+
+        if (!res.ok) {
+          const detail = (payload && payload.detail) ? payload.detail : `HTTP ${res.status}`;
+          throw new Error(detail);
+        }
+
+        const gender = payload.gender || { prediction: "unknown", confidence: 0 };
+        const pct = Math.round((Number(gender.confidence) || 0) * 1000) / 10;
+
+        predValue.textContent = gender.prediction;
+        confValue.textContent = `${pct.toFixed(1)}% (${Number(gender.confidence).toFixed(4)})`;
+        confBar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+
+        const qual = ["good", "degraded", "insufficient"].includes(payload.audio_quality)
+          ? payload.audio_quality
+          : "insufficient";
+        const badge = document.createElement("span");
+        badge.className = `badge ${qual}`;
+        badge.textContent = qual;
+        qualityValue.replaceChildren(badge);
+        latencyValue.textContent = `${payload.processing_ms} ms`;
+
+        metaLine.textContent =
+          `contact_id=${payload.contact_id} | age=${payload.age_bracket?.prediction || "unknown"} | lang=${payload.language?.prediction || "unknown"}`;
+
+        setStatus("", "");
+        resultsBox.style.display = "block";
+      } catch (err) {
+        setStatus("error", `Analysis failed: ${err.message || err}`);
+      } finally {
+        analyzeBtn.disabled = !selectedBlob;
+        recordBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
