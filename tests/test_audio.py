@@ -131,8 +131,8 @@ def test_assess_quality_flags_degraded_conditions():
     short_speech = _make_speech_like_wave(duration_s=0.8, pauses=False)
     assert assess_quality(short_speech, TARGET_SR) == "degraded"
 
-    # Very quiet speech (rms ~ -46 dBFS)
-    quiet = _make_speech_like_wave(duration_s=3.0, amplitude=0.008)
+    # Very faint speech near quantization floor (~ -69 dBFS)
+    quiet = _make_speech_like_wave(duration_s=3.0, amplitude=0.0009)
     assert assess_quality(quiet, TARGET_SR) == "degraded"
 
     # Speech with moderate background noise (SNR ~ 7 dB)

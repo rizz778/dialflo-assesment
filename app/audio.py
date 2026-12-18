@@ -72,7 +72,7 @@ def analyze_audio_quality(wave: np.ndarray, sr: int) -> AudioQualityReport:
             reason="too_short",
         )
 
-    if rms < 1e-4 or peak < 5e-4:
+    if rms < 5e-5 or peak < 2e-4:
         return AudioQualityReport(
             quality="insufficient",
             duration_s=duration_s,
@@ -152,7 +152,7 @@ def analyze_audio_quality(wave: np.ndarray, sr: int) -> AudioQualityReport:
         )
 
     p90_rms = float(np.percentile(frame_rms, 90))
-    energy_gate = max(0.002, 0.15 * p90_rms)
+    energy_gate = max(5e-5, 0.15 * p90_rms)
     active_mask = (
         (frame_rms > energy_gate)
         & (spectral_flatness < 0.45)
@@ -203,7 +203,7 @@ def analyze_audio_quality(wave: np.ndarray, sr: int) -> AudioQualityReport:
         degraded_reasons.append("short_speech")
     if clipping_ratio > 0.02:
         degraded_reasons.append("moderate_clipping")
-    if rms_dbfs < -40.0:
+    if rms_dbfs < -68.0 or (rms_dbfs < -45.0 and (snr_db is None or snr_db < 20.0)):
         degraded_reasons.append("low_volume")
     if snr_db is not None and snr_db < 12.0:
         degraded_reasons.append("background_noise")

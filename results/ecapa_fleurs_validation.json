@@ -1,0 +1,312 @@
+{
+  "model": {
+    "repo": "Alice-Sabrina-Ivy/voice-gender-classifier-onnx-q8-v2",
+    "file": "onnx/model_quantized.onnx",
+    "license": "MIT",
+    "size_mb": 15.31,
+    "load_time_ms": 1176.99,
+    "standardized_5s_cpu_p50_ms": 114.59,
+    "standardized_5s_cpu_p95_ms": 191.3
+  },
+  "dataset": {
+    "name": "google/fleurs",
+    "split": "dev",
+    "languages": [
+      "en_us",
+      "hi_in"
+    ],
+    "total_samples": 200,
+    "calibration_samples": 60,
+    "held_out_samples": 140,
+    "speaker_separation_note": "FLEURS dev does not include speaker_id; calibration/eval splits were grouped by sentence_id so prompts do not overlap."
+  },
+  "threshold_tuning": {
+    "chosen_threshold": 0.9,
+    "calibration_sweep": [
+      {
+        "threshold": 0.5,
+        "coverage": 1.0,
+        "accuracy": 0.95
+      },
+      {
+        "threshold": 0.55,
+        "coverage": 1.0,
+        "accuracy": 0.95
+      },
+      {
+        "threshold": 0.6,
+        "coverage": 1.0,
+        "accuracy": 0.95
+      },
+      {
+        "threshold": 0.65,
+        "coverage": 1.0,
+        "accuracy": 0.95
+      },
+      {
+        "threshold": 0.7,
+        "coverage": 1.0,
+        "accuracy": 0.95
+      },
+      {
+        "threshold": 0.75,
+        "coverage": 1.0,
+        "accuracy": 0.95
+      },
+      {
+        "threshold": 0.8,
+        "coverage": 1.0,
+        "accuracy": 0.95
+      },
+      {
+        "threshold": 0.85,
+        "coverage": 1.0,
+        "accuracy": 0.95
+      },
+      {
+        "threshold": 0.9,
+        "coverage": 1.0,
+        "accuracy": 0.95
+      },
+      {
+        "threshold": 0.95,
+        "coverage": 0.95,
+        "accuracy": 0.9474
+      }
+    ]
+  },
+  "clean_breakdowns": {
+    "clean_all_200": {
+      "n": 200,
+      "accuracy": 0.96,
+      "macro_f1": 0.9599,
+      "recall_male": 0.92,
+      "recall_female": 1.0,
+      "ece": 0.0213,
+      "brier": 0.0392,
+      "mean_confidence": 0.9813,
+      "latency_p50_ms": 195.77,
+      "latency_p95_ms": 406.76,
+      "quality_good_pct": 0.515,
+      "quality_degraded_pct": 0.465,
+      "quality_insufficient_pct": 0.02,
+      "threshold": 0.9,
+      "selective_coverage": 1.0,
+      "selective_accuracy": 0.96
+    },
+    "clean_en_us_100": {
+      "n": 100,
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "recall_male": 1.0,
+      "recall_female": 1.0,
+      "ece": 0.0202,
+      "brier": 0.0006,
+      "mean_confidence": 0.9798,
+      "latency_p50_ms": 196.82,
+      "latency_p95_ms": 398.9,
+      "quality_good_pct": 0.32,
+      "quality_degraded_pct": 0.68,
+      "quality_insufficient_pct": 0.0,
+      "threshold": 0.9,
+      "selective_coverage": 1.0,
+      "selective_accuracy": 1.0
+    },
+    "clean_hi_in_100": {
+      "n": 100,
+      "accuracy": 0.92,
+      "macro_f1": 0.9195,
+      "recall_male": 0.84,
+      "recall_female": 1.0,
+      "ece": 0.0629,
+      "brier": 0.0778,
+      "mean_confidence": 0.9829,
+      "latency_p50_ms": 193.2,
+      "latency_p95_ms": 406.76,
+      "quality_good_pct": 0.71,
+      "quality_degraded_pct": 0.25,
+      "quality_insufficient_pct": 0.04,
+      "threshold": 0.9,
+      "selective_coverage": 1.0,
+      "selective_accuracy": 0.92
+    },
+    "clean_calibration": {
+      "n": 60,
+      "accuracy": 0.95,
+      "macro_f1": 0.9475,
+      "recall_male": 0.88,
+      "recall_female": 1.0,
+      "ece": 0.0314,
+      "brier": 0.0493,
+      "mean_confidence": 0.9814,
+      "latency_p50_ms": 185.68,
+      "latency_p95_ms": 352.85,
+      "quality_good_pct": 0.5,
+      "quality_degraded_pct": 0.4667,
+      "quality_insufficient_pct": 0.0333,
+      "threshold": 0.9,
+      "selective_coverage": 1.0,
+      "selective_accuracy": 0.95
+    },
+    "clean_held_out": {
+      "n": 140,
+      "accuracy": 0.9643,
+      "macro_f1": 0.9642,
+      "recall_male": 0.9333,
+      "recall_female": 1.0,
+      "ece": 0.017,
+      "brier": 0.0349,
+      "mean_confidence": 0.9813,
+      "latency_p50_ms": 197.34,
+      "latency_p95_ms": 417.68,
+      "quality_good_pct": 0.5214,
+      "quality_degraded_pct": 0.4643,
+      "quality_insufficient_pct": 0.0143,
+      "threshold": 0.9,
+      "selective_coverage": 1.0,
+      "selective_accuracy": 0.9643
+    }
+  },
+  "robustness_held_out": [
+    {
+      "condition": "clean",
+      "scope": "held_out_all",
+      "n": 140,
+      "accuracy": 0.9643,
+      "macro_f1": 0.9642,
+      "recall_male": 0.9333,
+      "recall_female": 1.0,
+      "ece": 0.017,
+      "brier": 0.0349,
+      "mean_confidence": 0.9813,
+      "latency_p50_ms": 209.25,
+      "latency_p95_ms": 435.86,
+      "quality_good_pct": 0.5214,
+      "quality_degraded_pct": 0.4643,
+      "quality_insufficient_pct": 0.0143,
+      "threshold": 0.9,
+      "selective_coverage": 1.0,
+      "selective_accuracy": 0.9643
+    },
+    {
+      "condition": "pink_noise_10db",
+      "scope": "held_out_all",
+      "n": 140,
+      "accuracy": 0.9643,
+      "macro_f1": 0.9642,
+      "recall_male": 0.9333,
+      "recall_female": 1.0,
+      "ece": 0.018,
+      "brier": 0.0347,
+      "mean_confidence": 0.9823,
+      "latency_p50_ms": 269.81,
+      "latency_p95_ms": 661.73,
+      "quality_good_pct": 0.0571,
+      "quality_degraded_pct": 0.9071,
+      "quality_insufficient_pct": 0.0357,
+      "threshold": 0.9,
+      "selective_coverage": 1.0,
+      "selective_accuracy": 0.9643
+    },
+    {
+      "condition": "pink_noise_5db",
+      "scope": "held_out_all",
+      "n": 140,
+      "accuracy": 0.9643,
+      "macro_f1": 0.9642,
+      "recall_male": 0.9333,
+      "recall_female": 1.0,
+      "ece": 0.0187,
+      "brier": 0.0349,
+      "mean_confidence": 0.9815,
+      "latency_p50_ms": 231.3,
+      "latency_p95_ms": 559.68,
+      "quality_good_pct": 0.0,
+      "quality_degraded_pct": 0.8071,
+      "quality_insufficient_pct": 0.1929,
+      "threshold": 0.9,
+      "selective_coverage": 0.9929,
+      "selective_accuracy": 0.964
+    },
+    {
+      "condition": "telephony_8khz",
+      "scope": "held_out_all",
+      "n": 140,
+      "accuracy": 0.9643,
+      "macro_f1": 0.9642,
+      "recall_male": 0.9333,
+      "recall_female": 1.0,
+      "ece": 0.0091,
+      "brier": 0.0356,
+      "mean_confidence": 0.9715,
+      "latency_p50_ms": 202.45,
+      "latency_p95_ms": 446.68,
+      "quality_good_pct": 0.5143,
+      "quality_degraded_pct": 0.4857,
+      "quality_insufficient_pct": 0.0,
+      "threshold": 0.9,
+      "selective_coverage": 0.9929,
+      "selective_accuracy": 0.964
+    },
+    {
+      "condition": "opus_16kbps",
+      "scope": "held_out_all",
+      "n": 140,
+      "accuracy": 0.9643,
+      "macro_f1": 0.9642,
+      "recall_male": 0.9333,
+      "recall_female": 1.0,
+      "ece": 0.0148,
+      "brier": 0.0347,
+      "mean_confidence": 0.9791,
+      "latency_p50_ms": 200.19,
+      "latency_p95_ms": 447.3,
+      "quality_good_pct": 0.5214,
+      "quality_degraded_pct": 0.4714,
+      "quality_insufficient_pct": 0.0071,
+      "threshold": 0.9,
+      "selective_coverage": 1.0,
+      "selective_accuracy": 0.9643
+    },
+    {
+      "condition": "chunk_2s",
+      "scope": "held_out_all",
+      "n": 140,
+      "accuracy": 0.9571,
+      "macro_f1": 0.9571,
+      "recall_male": 0.92,
+      "recall_female": 1.0,
+      "ece": 0.0209,
+      "brier": 0.0373,
+      "mean_confidence": 0.9749,
+      "latency_p50_ms": 36.14,
+      "latency_p95_ms": 55.99,
+      "quality_good_pct": 0.4929,
+      "quality_degraded_pct": 0.4786,
+      "quality_insufficient_pct": 0.0286,
+      "threshold": 0.9,
+      "selective_coverage": 0.9786,
+      "selective_accuracy": 0.9635
+    },
+    {
+      "condition": "chunk_1s",
+      "scope": "held_out_all",
+      "n": 140,
+      "accuracy": 0.9643,
+      "macro_f1": 0.9642,
+      "recall_male": 0.9333,
+      "recall_female": 1.0,
+      "ece": 0.0242,
+      "brier": 0.037,
+      "mean_confidence": 0.9686,
+      "latency_p50_ms": 22.18,
+      "latency_p95_ms": 39.41,
+      "quality_good_pct": 0.0,
+      "quality_degraded_pct": 0.9214,
+      "quality_insufficient_pct": 0.0786,
+      "threshold": 0.9,
+      "selective_coverage": 0.95,
+      "selective_accuracy": 0.9699
+    }
+  ]
+}
