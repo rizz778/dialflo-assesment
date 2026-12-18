@@ -390,6 +390,34 @@
       box.textContent = message || "";
     }
 
+    const LANG_NAME_OVERRIDES = {
+      en: "English",
+      hi: "Hindi",
+      iw: "Hebrew",
+      jw: "Javanese",
+      ceb: "Cebuano",
+      haw: "Hawaiian",
+      sco: "Scots",
+      war: "Waray",
+    };
+    const langDisplayNames = typeof Intl !== "undefined" && typeof Intl.DisplayNames === "function"
+      ? new Intl.DisplayNames(["en"], { type: "language" })
+      : null;
+
+    function formatLanguageLabel(code) {
+      if (!code || code === "unknown") return "unknown";
+      let name = LANG_NAME_OVERRIDES[code];
+      if (!name && langDisplayNames) {
+        try {
+          const resolved = langDisplayNames.of(code);
+          if (resolved && resolved.toLowerCase() !== code.toLowerCase()) {
+            name = resolved;
+          }
+        } catch (_) {}
+      }
+      return name ? `${code} (${name})` : code;
+    }
+
     // --- Upload / Record Flow ---
     const fileInput = document.getElementById("audioFile");
     const recordBtn = document.getElementById("recordBtn");
@@ -506,7 +534,7 @@
 
         const lang = payload.language || { prediction: "unknown", confidence: 0 };
         const langPct = Math.round((Number(lang.confidence) || 0) * 1000) / 10;
-        langValue.textContent = lang.prediction;
+        langValue.textContent = formatLanguageLabel(lang.prediction);
         langConfValue.textContent = `${langPct.toFixed(1)}% (${Number(lang.confidence).toFixed(4)})`;
         langConfBar.style.width = `${Math.min(100, Math.max(0, langPct))}%`;
 
@@ -636,7 +664,7 @@
 
       const lang = payload.language || { prediction: "unknown", confidence: 0 };
       const lPct = Math.round((Number(lang.confidence) || 0) * 1000) / 10;
-      liveLangValue.textContent = lang.prediction;
+      liveLangValue.textContent = formatLanguageLabel(lang.prediction);
       liveLangConfValue.textContent = `${lPct.toFixed(1)}% (${Number(lang.confidence).toFixed(4)})`;
       liveLangConfBar.style.width = `${Math.min(100, Math.max(0, lPct))}%`;
 
