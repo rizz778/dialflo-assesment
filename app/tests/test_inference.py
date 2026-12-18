@@ -1,4 +1,4 @@
-"""Unit tests for factored gender inference, windowing, and calibration."""
+"""Unit tests for independent gender + language inference, windowing, and calibration."""
 from __future__ import annotations
 
 import time
@@ -6,7 +6,7 @@ import time
 import numpy as np
 import pytest
 
-from app.helpers.decoder import TARGET_SR
+from app.core.config import TARGET_SR
 from app.helpers.signal import (
     apply_quality_calibration,
     calibrated_softmax,
@@ -55,23 +55,47 @@ def test_predictor_contract_and_insufficient_gating(predictor: Predictor):
     out_insuff = predictor.predict(silence, TARGET_SR, quality="insufficient")
     assert out_insuff["gender"].prediction == "unknown"
     assert out_insuff["gender"].confidence == 0.0
-    assert out_insuff["age_bracket"].prediction == "unknown"
     assert out_insuff["language"].prediction == "unknown"
+    assert out_insuff["language"].confidence == 0.0
+    assert out_insuff["age_bracket"].prediction == "unknown"
 
     speech = _make_speech_like_wave(duration_s=3.0, f0=120.0)
     out_good = predictor.predict(speech, TARGET_SR, quality="good")
     assert out_good["gender"].prediction in {"male", "female", "unknown"}
     assert 0.0 <= out_good["gender"].confidence <= 1.0
+    assert isinstance(out_good["language"].prediction, str)
+    assert 0.0 <= out_good["language"].confidence <= 1.0
     assert out_good["age_bracket"].prediction == "unknown"
-    assert out_good["language"].prediction == "unknown"
+
+
+def test_gender_remains_independent_when_language_disabled():
+    gender_only = Predictor(enable_language=False)
+    speech = _make_speech_like_wave(duration_s=3.0, f0=120.0)
+    out = gender_only.predict(speech, TARGET_SR, quality="good")
+    assert out["gender"].prediction in {"male", "female", "unknown"}
+    assert out["language"].prediction == "unknown"
+    assert out["language"].confidence == 0.0
+
+
+def test_language_gates_very_short_clips(predictor: Predictor):
+    short_speech = _make_speech_like_wave(duration_s=0.6, f0=140.0, pauses=False)
+    lang = predictor.predict_language(short_speech, TARGET_SR, quality="degraded")
+    assert lang.prediction == "unknown"
+    assert lang.confidence == 0.0
 
 
 def test_predictor_5s_cpu_latency_under_budget(predictor: Predictor):
     wave_5s = _make_speech_like_wave(duration_s=5.0, f0=180.0)
-    times = []
+    gender_times = []
+    combined_times = []
     for _ in range(5):
         t0 = time.perf_counter()
+        _ = predictor.predict_gender(wave_5s, TARGET_SR, quality="good")
+        gender_times.append((time.perf_counter() - t0) * 1000.0)
+
+        t1 = time.perf_counter()
         _ = predictor.predict(wave_5s, TARGET_SR, quality="good")
-        times.append((time.perf_counter() - t0) * 1000.0)
-    median_ms = float(np.median(times))
-    assert median_ms < 250.0, f"5s gender inference median {median_ms:.1f} ms exceeds 250 ms"
+        combined_times.append((time.perf_counter() - t1) * 1000.0)
+
+    assert float(np.median(gender_times)) < 250.0
+    assert float(np.median(combined_times)) < 380.0

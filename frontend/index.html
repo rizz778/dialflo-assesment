@@ -199,9 +199,18 @@
           <div id="predValue" class="metric-value">—</div>
         </div>
         <div class="metric">
-          <div class="metric-label">Confidence</div>
+          <div class="metric-label">Gender Confidence</div>
           <div id="confValue" class="metric-value">—</div>
           <div class="bar-track"><div id="confBar" class="bar-fill"></div></div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Language Prediction</div>
+          <div id="langValue" class="metric-value">—</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Language Confidence</div>
+          <div id="langConfValue" class="metric-value">—</div>
+          <div class="bar-track"><div id="langConfBar" class="bar-fill"></div></div>
         </div>
         <div class="metric">
           <div class="metric-label">Audio Quality</div>
@@ -228,6 +237,9 @@
     const predValue = document.getElementById("predValue");
     const confValue = document.getElementById("confValue");
     const confBar = document.getElementById("confBar");
+    const langValue = document.getElementById("langValue");
+    const langConfValue = document.getElementById("langConfValue");
+    const langConfBar = document.getElementById("langConfBar");
     const qualityValue = document.getElementById("qualityValue");
     const latencyValue = document.getElementById("latencyValue");
     const metaLine = document.getElementById("metaLine");
@@ -332,6 +344,12 @@
         predValue.textContent = gender.prediction;
         confValue.textContent = `${pct.toFixed(1)}% (${Number(gender.confidence).toFixed(4)})`;
         confBar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+
+        const lang = payload.language || { prediction: "unknown", confidence: 0 };
+        const langPct = Math.round((Number(lang.confidence) || 0) * 1000) / 10;
+        langValue.textContent = lang.prediction;
+        langConfValue.textContent = `${langPct.toFixed(1)}% (${Number(lang.confidence).toFixed(4)})`;
+        langConfBar.style.width = `${Math.min(100, Math.max(0, langPct))}%`;
 
         const qual = ["good", "degraded", "insufficient"].includes(payload.audio_quality)
           ? payload.audio_quality

@@ -90,13 +90,15 @@ async def analyze(request: Request, audio: UploadFile = File(...)) -> AnalyzeRes
 
     processing_ms = int((time.perf_counter() - t0) * 1000)
     logger.info(
-        "analyze contact_id=%s bytes=%d quality=%s reason=%s gender=%s conf=%.4f ms=%d",
+        "analyze contact_id=%s bytes=%d quality=%s reason=%s gender=%s(%.4f) lang=%s(%.4f) ms=%d",
         contact_id,
         payload_bytes,
         quality,
         quality_reason,
         attrs["gender"].prediction,
         attrs["gender"].confidence,
+        attrs["language"].prediction,
+        attrs["language"].confidence,
         processing_ms,
     )
 

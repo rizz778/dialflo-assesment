@@ -44,7 +44,7 @@ def _assert_response_contract(body: dict) -> None:
 
     assert body["gender"]["prediction"] in {"male", "female", "unknown"}
     assert body["age_bracket"] == {"prediction": "unknown", "confidence": 0.0}
-    assert body["language"] == {"prediction": "unknown", "confidence": 0.0}
+    assert isinstance(body["language"]["prediction"], str) and len(body["language"]["prediction"]) >= 2
 
 
 def test_healthz():
@@ -128,6 +128,7 @@ def test_analyze_noisy_audio_degrades_or_abstains():
     _assert_response_contract(body_noise)
     assert body_noise["audio_quality"] == "insufficient"
     assert body_noise["gender"] == {"prediction": "unknown", "confidence": 0.0}
+    assert body_noise["language"] == {"prediction": "unknown", "confidence": 0.0}
 
 
 def test_analyze_silent_and_short_audio_return_unknown():
@@ -141,6 +142,7 @@ def test_analyze_silent_and_short_audio_return_unknown():
     _assert_response_contract(body_sil)
     assert body_sil["audio_quality"] == "insufficient"
     assert body_sil["gender"] == {"prediction": "unknown", "confidence": 0.0}
+    assert body_sil["language"] == {"prediction": "unknown", "confidence": 0.0}
 
     too_short = _make_speech_like_wave(duration_s=0.25, pauses=False)
     res_short = client.post(
@@ -152,6 +154,7 @@ def test_analyze_silent_and_short_audio_return_unknown():
     _assert_response_contract(body_short)
     assert body_short["audio_quality"] == "insufficient"
     assert body_short["gender"] == {"prediction": "unknown", "confidence": 0.0}
+    assert body_short["language"] == {"prediction": "unknown", "confidence": 0.0}
 
 
 def test_analyze_corrupt_and_empty_inputs_fail_gracefully():
@@ -165,6 +168,7 @@ def test_analyze_corrupt_and_empty_inputs_fail_gracefully():
         _assert_response_contract(body)
         assert body["audio_quality"] == "insufficient"
         assert body["gender"] == {"prediction": "unknown", "confidence": 0.0}
+        assert body["language"] == {"prediction": "unknown", "confidence": 0.0}
 
 
 def test_analyze_oversized_upload_returns_413(monkeypatch: pytest.MonkeyPatch):

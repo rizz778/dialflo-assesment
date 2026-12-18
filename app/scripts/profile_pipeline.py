@@ -1,11 +1,11 @@
-"""Stage-by-stage latency profiler for POST /analyze.
+"""Stage-by-stage latency profiler for POST /analyze (gender + optional language).
 
 Measures cold startup, warm p50, and warm p95 across:
-  1. Upload read / HTTP handling
-  2. In-memory audio decoding (load_audio)
-  3. Quality gate (analyze_audio_quality)
-  4. Preprocessing (select_active_window)
-  5. ONNX inference + calibration
+  1. In-memory audio decoding (load_audio)
+  2. Quality gate (analyze_audio_quality)
+  3. Preprocessing (select_active_window)
+  4. Gender ONNX inference
+  5. Language ONNX inference
   6. End-to-end POST /analyze HTTP wall time
 """
 from __future__ import annotations
@@ -24,13 +24,9 @@ if str(ROOT) not in sys.path:
 
 from app.core.config import TARGET_SR  # noqa: E402
 from app.helpers.decoder import load_audio  # noqa: E402
-from app.helpers.signal import (  # noqa: E402
-    apply_quality_calibration,
-    calibrated_softmax,
-    select_active_window,
-)
+from app.helpers.signal import select_active_window  # noqa: E402
 from app.service.audio import analyze_audio_quality  # noqa: E402
-from app.service.inference import GENDER_ID2LABEL, Predictor  # noqa: E402
+from app.service.inference import Predictor  # noqa: E402
 from app.tests.test_audio import (  # noqa: E402
     _encode_wav_bytes,
     _encode_with_ffmpeg,
@@ -49,19 +45,25 @@ def _summarize(values: list[float]) -> dict[str, float]:
     }
 
 
-def _profile_stages(predictor: Predictor, payload: bytes, filename: str, mime: str, client: TestClient, runs: int = 25) -> dict:
+def _profile_stages(
+    predictor: Predictor,
+    payload: bytes,
+    filename: str,
+    mime: str,
+    client: TestClient,
+    runs: int = 25,
+) -> dict:
     stage_times: dict[str, list[float]] = {
         "decode_ms": [],
         "quality_ms": [],
         "preprocess_ms": [],
-        "inference_ms": [],
-        "postprocess_ms": [],
+        "gender_infer_ms": [],
+        "language_infer_ms": [],
         "stage_sum_ms": [],
         "http_e2e_ms": [],
         "reported_processing_ms": [],
     }
 
-    # Warmup 3 runs before collecting warm metrics
     for _ in range(3):
         wave, sr = load_audio(payload)
         rep = analyze_audio_quality(wave, sr)
@@ -75,25 +77,17 @@ def _profile_stages(predictor: Predictor, payload: bytes, filename: str, mime: s
         rep = analyze_audio_quality(wave, sr)
         t2 = time.perf_counter()
         window = select_active_window(wave, sr, max_seconds=predictor.max_infer_seconds)
-        inp = window[None, :]
         t3 = time.perf_counter()
-        logits = predictor.session.run(None, {predictor.input_name: inp})[0][0]
+        _ = predictor._infer_gender_window(window, sr, rep.quality)
         t4 = time.perf_counter()
-        probs = calibrated_softmax(logits, temperature=predictor.temperature)
-        idx = int(np.argmax(probs))
-        _ = apply_quality_calibration(
-            GENDER_ID2LABEL[idx],
-            float(probs[idx]),
-            rep.quality,
-            unknown_threshold=predictor.unknown_threshold,
-        )
+        _ = predictor._infer_language_window(window, sr, rep.quality)
         t5 = time.perf_counter()
 
         stage_times["decode_ms"].append((t1 - t0) * 1000.0)
         stage_times["quality_ms"].append((t2 - t1) * 1000.0)
         stage_times["preprocess_ms"].append((t3 - t2) * 1000.0)
-        stage_times["inference_ms"].append((t4 - t3) * 1000.0)
-        stage_times["postprocess_ms"].append((t5 - t4) * 1000.0)
+        stage_times["gender_infer_ms"].append((t4 - t3) * 1000.0)
+        stage_times["language_infer_ms"].append((t5 - t4) * 1000.0)
         stage_times["stage_sum_ms"].append((t5 - t0) * 1000.0)
 
         h0 = time.perf_counter()
@@ -107,7 +101,6 @@ def _profile_stages(predictor: Predictor, payload: bytes, filename: str, mime: s
 
 
 def main() -> None:
-    # Measure cold Predictor startup
     t_cold0 = time.perf_counter()
     from app.main import app, predictor  # noqa: E402
     cold_import_init_ms = (time.perf_counter() - t_cold0) * 1000.0
@@ -125,7 +118,6 @@ def main() -> None:
     wave_12s_16k = _make_speech_like_wave(duration_s=12.0, sr=TARGET_SR, f0=135.0)
     wav_12s_16k = _encode_wav_bytes(wave_12s_16k, sr=TARGET_SR)
 
-    # First-request HTTP latency (after app import warmup)
     t_req0 = time.perf_counter()
     first_res = client.post("/analyze", files={"audio": ("cold_first.wav", wav_5s_16k, "audio/wav")})
     first_req_ms = (time.perf_counter() - t_req0) * 1000.0

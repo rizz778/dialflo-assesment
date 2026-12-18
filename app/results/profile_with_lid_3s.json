@@ -1,0 +1,238 @@
+{
+  "cold_start": {
+    "app_import_and_predictor_warmup_ms": 479.82,
+    "first_http_analyze_ms": 206.7
+  },
+  "wav_5s_16k_mono": {
+    "decode_ms": {
+      "p50_ms": 0.33,
+      "p95_ms": 0.42,
+      "mean_ms": 0.34,
+      "min_ms": 0.26,
+      "max_ms": 0.51
+    },
+    "quality_ms": {
+      "p50_ms": 4.26,
+      "p95_ms": 6.52,
+      "mean_ms": 4.38,
+      "min_ms": 3.12,
+      "max_ms": 6.85
+    },
+    "preprocess_ms": {
+      "p50_ms": 0.01,
+      "p95_ms": 0.01,
+      "mean_ms": 0.01,
+      "min_ms": 0.01,
+      "max_ms": 0.02
+    },
+    "gender_infer_ms": {
+      "p50_ms": 110.41,
+      "p95_ms": 116.57,
+      "mean_ms": 110.4,
+      "min_ms": 102.72,
+      "max_ms": 126.44
+    },
+    "language_infer_ms": {
+      "p50_ms": 93.66,
+      "p95_ms": 111.53,
+      "mean_ms": 100.48,
+      "min_ms": 87.65,
+      "max_ms": 245.42
+    },
+    "stage_sum_ms": {
+      "p50_ms": 208.59,
+      "p95_ms": 228.89,
+      "mean_ms": 215.6,
+      "min_ms": 201.35,
+      "max_ms": 353.47
+    },
+    "http_e2e_ms": {
+      "p50_ms": 206.45,
+      "p95_ms": 230.73,
+      "mean_ms": 208.12,
+      "min_ms": 190.25,
+      "max_ms": 255.31
+    },
+    "reported_processing_ms": {
+      "p50_ms": 199.0,
+      "p95_ms": 223.4,
+      "mean_ms": 201.28,
+      "min_ms": 183.0,
+      "max_ms": 247.0
+    }
+  },
+  "wav_5s_48k_stereo": {
+    "decode_ms": {
+      "p50_ms": 8.79,
+      "p95_ms": 11.4,
+      "mean_ms": 8.96,
+      "min_ms": 6.98,
+      "max_ms": 11.66
+    },
+    "quality_ms": {
+      "p50_ms": 4.51,
+      "p95_ms": 5.42,
+      "mean_ms": 4.31,
+      "min_ms": 3.13,
+      "max_ms": 6.01
+    },
+    "preprocess_ms": {
+      "p50_ms": 0.01,
+      "p95_ms": 0.01,
+      "mean_ms": 0.01,
+      "min_ms": 0.0,
+      "max_ms": 0.01
+    },
+    "gender_infer_ms": {
+      "p50_ms": 108.89,
+      "p95_ms": 147.25,
+      "mean_ms": 117.4,
+      "min_ms": 96.61,
+      "max_ms": 238.56
+    },
+    "language_infer_ms": {
+      "p50_ms": 96.45,
+      "p95_ms": 110.38,
+      "mean_ms": 97.42,
+      "min_ms": 86.17,
+      "max_ms": 112.68
+    },
+    "stage_sum_ms": {
+      "p50_ms": 219.48,
+      "p95_ms": 261.09,
+      "mean_ms": 228.09,
+      "min_ms": 205.55,
+      "max_ms": 361.84
+    },
+    "http_e2e_ms": {
+      "p50_ms": 213.2,
+      "p95_ms": 259.31,
+      "mean_ms": 219.41,
+      "min_ms": 200.07,
+      "max_ms": 263.02
+    },
+    "reported_processing_ms": {
+      "p50_ms": 206.0,
+      "p95_ms": 249.8,
+      "mean_ms": 211.48,
+      "min_ms": 192.0,
+      "max_ms": 254.0
+    }
+  },
+  "webm_5s_opus": {
+    "decode_ms": {
+      "p50_ms": 57.0,
+      "p95_ms": 187.05,
+      "mean_ms": 69.2,
+      "min_ms": 47.11,
+      "max_ms": 223.22
+    },
+    "quality_ms": {
+      "p50_ms": 4.24,
+      "p95_ms": 5.56,
+      "mean_ms": 4.46,
+      "min_ms": 3.46,
+      "max_ms": 6.11
+    },
+    "preprocess_ms": {
+      "p50_ms": 0.01,
+      "p95_ms": 0.01,
+      "mean_ms": 0.01,
+      "min_ms": 0.01,
+      "max_ms": 0.01
+    },
+    "gender_infer_ms": {
+      "p50_ms": 112.36,
+      "p95_ms": 127.11,
+      "mean_ms": 113.62,
+      "min_ms": 102.98,
+      "max_ms": 135.86
+    },
+    "language_infer_ms": {
+      "p50_ms": 91.86,
+      "p95_ms": 106.45,
+      "mean_ms": 93.61,
+      "min_ms": 85.64,
+      "max_ms": 116.05
+    },
+    "stage_sum_ms": {
+      "p50_ms": 264.29,
+      "p95_ms": 401.27,
+      "mean_ms": 280.9,
+      "min_ms": 252.73,
+      "max_ms": 440.71
+    },
+    "http_e2e_ms": {
+      "p50_ms": 254.25,
+      "p95_ms": 273.19,
+      "mean_ms": 258.61,
+      "min_ms": 244.91,
+      "max_ms": 276.61
+    },
+    "reported_processing_ms": {
+      "p50_ms": 248.0,
+      "p95_ms": 265.8,
+      "mean_ms": 251.56,
+      "min_ms": 238.0,
+      "max_ms": 271.0
+    }
+  },
+  "wav_12s_16k_mono": {
+    "decode_ms": {
+      "p50_ms": 0.47,
+      "p95_ms": 0.71,
+      "mean_ms": 0.5,
+      "min_ms": 0.36,
+      "max_ms": 0.81
+    },
+    "quality_ms": {
+      "p50_ms": 12.9,
+      "p95_ms": 15.24,
+      "mean_ms": 12.54,
+      "min_ms": 9.81,
+      "max_ms": 15.45
+    },
+    "preprocess_ms": {
+      "p50_ms": 1.73,
+      "p95_ms": 2.47,
+      "mean_ms": 1.81,
+      "min_ms": 1.39,
+      "max_ms": 2.71
+    },
+    "gender_infer_ms": {
+      "p50_ms": 112.66,
+      "p95_ms": 121.24,
+      "mean_ms": 112.74,
+      "min_ms": 102.79,
+      "max_ms": 124.49
+    },
+    "language_infer_ms": {
+      "p50_ms": 93.81,
+      "p95_ms": 109.22,
+      "mean_ms": 96.07,
+      "min_ms": 85.82,
+      "max_ms": 119.45
+    },
+    "stage_sum_ms": {
+      "p50_ms": 221.25,
+      "p95_ms": 237.26,
+      "mean_ms": 223.67,
+      "min_ms": 209.84,
+      "max_ms": 240.36
+    },
+    "http_e2e_ms": {
+      "p50_ms": 220.34,
+      "p95_ms": 250.61,
+      "mean_ms": 228.98,
+      "min_ms": 205.9,
+      "max_ms": 362.86
+    },
+    "reported_processing_ms": {
+      "p50_ms": 214.0,
+      "p95_ms": 244.8,
+      "mean_ms": 221.68,
+      "min_ms": 198.0,
+      "max_ms": 355.0
+    }
+  }
+}
